@@ -660,3 +660,31 @@
 .prose-ballistiq a {
   @apply text-brand underline underline-offset-4;
 }
+
+/* Background reticle: a breathing cycle, then a pause on target. */
+.bg-breathe {
+  animation: bg-breathe 7s ease-in-out infinite;
+}
+.bg-settle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bg-settle 7s ease-out infinite;
+}
+@keyframes bg-breathe {
+  0%, 62%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(9px, -26px); }
+  32% { transform: translate(-3px, 8px); }
+  46% { transform: translate(-10px, -16px); }
+}
+@keyframes bg-settle {
+  0%, 62% { opacity: 0; transform: scale(1.8); }
+  68% { opacity: 0.55; }
+  90%, 100% { opacity: 0; transform: scale(0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-breathe,
+  .bg-settle {
+    animation: none;
+  }
+}
