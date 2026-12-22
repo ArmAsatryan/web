@@ -159,6 +159,11 @@ export const teamMembers = [
     image: "Gerasim_Israyelyan",
   },
   {
+    name: "Spartak Kyureghyan",
+    role: "Co-Founder & CFO",
+    image: "Spartak_Kyureghyan",
+  },
+  {
     name: "Ishkhan Gevorgyan",
     role: "Product & Innovation",
     image: "Ishkhan_Gevorgyan",

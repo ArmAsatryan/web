@@ -158,6 +158,7 @@ export function createInitialMarketingPayload(): MarketingSitePayload {
     teamMembers: [
       { name: 'Armen Asatryan', role: { en: 'Business & Strategy' }, imageUrl: '' },
       { name: 'Gerasim Israyelyan', role: { en: 'Technology & Engineering' }, imageUrl: '' },
+      { name: 'Spartak Kyureghyan', role: { en: 'Co-Founder & CFO' }, imageUrl: '' },
       { name: 'Ishkhan Gevorgyan', role: { en: 'Product & Innovation' }, imageUrl: '' },
       { name: 'Andranik Yeghoyan', role: { en: 'Software Engineer' }, imageUrl: '' },
     ],
