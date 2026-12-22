@@ -63,7 +63,7 @@ export function NewsPage() {
             <header className="mb-14 max-w-3xl sm:mb-16">
               <p className="eyebrow mb-5">{t("nav.news")}</p>
               <h1 className="display-lg text-foreground">
-                {t("news.title1")} <span className="text-brand">{t("news.title2")}</span>
+                {t("news.title1")} {t("news.title2")}
               </h1>
               <p className="lede mt-5">{t("news.subtitle")}</p>
             </header>

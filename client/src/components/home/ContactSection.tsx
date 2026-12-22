@@ -7,7 +7,6 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useSiteConfig } from "@/lib/site-config";
 import { CONTACT_EMAIL } from "@/data/siteContent";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import { Reveal } from "@/components/site/Reveal";
 import { ActionButton } from "@/components/site/Action";
 import { SOCIAL_META } from "@/components/site/SocialIcon";
 import { cn } from "@/lib/utils";
@@ -20,9 +19,9 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const fieldClass =
-  "block w-full rounded-xl border border-input bg-background px-4 py-3 text-[0.95rem] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 aria-[invalid=true]:border-destructive";
+  "block w-full rounded-md border border-input bg-background px-4 py-3 text-[0.95rem] text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 aria-[invalid=true]:border-destructive";
 
-export function ContactSection({ index }: { index?: string }) {
+export function ContactSection(_props: { index?: string }) {
   const { t } = useI18n();
   const site = useSiteConfig();
   const [copied, setCopied] = useState(false);
@@ -56,21 +55,22 @@ export function ContactSection({ index }: { index?: string }) {
     ) : null;
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="border-t border-border bg-surface-2/40 py-24 sm:py-32" data-testid="section-contact">
-      <div className="site-container grid gap-14 lg:grid-cols-12">
+    <section id="contact" aria-labelledby="contact-title" className="pb-24 sm:pb-32" data-testid="section-contact">
+      <div className="site-container">
+        <SectionHeader id="contact-title" title={t("contact.title1")} accent={t("contact.title2")} subtitle={t("contact.subtitle")} />
+      <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
-          <SectionHeader id="contact-title" index={index} eyebrow={t("nav.contact")} title={t("contact.title1")} accent={t("contact.title2")} subtitle={t("contact.subtitle")} />
-          <Reveal className="mt-12 space-y-8" delay={80}>
+          <div className="sheet border-b border-border [&>*]:py-6">
             <div>
-              <p className="eyebrow mb-3">{t("contact.email")}</p>
+              <p className="field-label mb-2">{t("contact.email")}</p>
               <div className="flex flex-wrap items-center gap-3">
-                <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline font-display text-2xl font-semibold text-foreground" data-testid="link-email">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline font-display text-xl font-bold text-foreground sm:text-2xl" data-testid="link-email">
                   {CONTACT_EMAIL}
                 </a>
                 <button
                   type="button"
                   onClick={() => void copyEmail()}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-foreground/60 hover:text-foreground"
                   aria-label={t("contact.copy")}
                   data-testid="button-copy-email"
                 >
@@ -82,14 +82,14 @@ export function ContactSection({ index }: { index?: string }) {
               </div>
             </div>
             <div>
-              <p className="eyebrow mb-3">{t("contact.info.address")}</p>
+              <p className="field-label mb-2">{t("contact.info.address")}</p>
               <p className="flex items-start gap-2 text-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 {t("contact.info.address.value")}
               </p>
             </div>
             <div>
-              <p className="eyebrow mb-3">{t("contact.social.title")}</p>
+              <p className="field-label mb-3">{t("contact.social.title")}</p>
               <ul className="flex flex-wrap gap-2">
                 {site.social.map(({ network, url }) => {
                   const meta = SOCIAL_META[network];
@@ -101,7 +101,7 @@ export function ContactSection({ index }: { index?: string }) {
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-foreground transition-colors hover:border-foreground/40"
+                        className="inline-flex items-center gap-2 rounded-md border border-border px-3.5 py-2 text-sm text-foreground transition-colors hover:border-foreground/60"
                         data-testid={`link-contact-social-${network}`}
                       >
                         <Icon className="h-4 w-4" aria-hidden />
@@ -112,12 +112,12 @@ export function ContactSection({ index }: { index?: string }) {
                 })}
               </ul>
             </div>
-          </Reveal>
+          </div>
         </div>
 
-        <Reveal className="lg:col-span-6 lg:col-start-7" delay={120}>
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="panel space-y-5 p-7 sm:p-10" aria-labelledby="contact-form-title">
-            <h3 id="contact-form-title" className="font-display text-2xl font-semibold">
+        <div className="lg:col-span-6 lg:col-start-7">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 rounded-lg border border-border bg-card p-6 sm:p-8" aria-labelledby="contact-form-title">
+            <h3 id="contact-form-title" className="display-md">
               {t("contact.form.title")}
             </h3>
             <div>
@@ -173,9 +173,10 @@ export function ContactSection({ index }: { index?: string }) {
               <Send aria-hidden />
               {t("contact.form.submit")}
             </ActionButton>
-            <p className="text-center text-xs text-muted-foreground">{t("contact.form.note")}</p>
+            <p className="text-sm text-muted-foreground">{t("contact.form.note")}</p>
           </form>
-        </Reveal>
+        </div>
+      </div>
       </div>
     </section>
   );

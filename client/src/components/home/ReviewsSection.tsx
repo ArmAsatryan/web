@@ -6,7 +6,6 @@ import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
 import { pickLocalized } from "@/lib/localized-text";
 import { ratingDistribution, ratingSummary, reviews } from "@/data/siteContent";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import { Reveal } from "@/components/site/Reveal";
 import { actionClass } from "@/components/site/Action";
 
 const MOBILE_VISIBLE = 3;
@@ -15,17 +14,13 @@ function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
     <span className={cn("inline-flex gap-0.5", className)} aria-label={`${rating} / 5`} role="img">
       {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          aria-hidden
-          className={cn("h-3.5 w-3.5", i < Math.round(rating) ? "fill-signal text-signal" : "fill-transparent text-muted-foreground/30")}
-        />
+        <Star key={i} aria-hidden className={cn("h-3.5 w-3.5", i < Math.round(rating) ? "fill-foreground text-foreground" : "fill-transparent text-muted-foreground/40")} />
       ))}
     </span>
   );
 }
 
-export function ReviewsSection({ index }: { index?: string }) {
+export function ReviewsSection(_props: { index?: string }) {
   const { t, locale } = useI18n();
   const cms = useMarketingSitePayload();
   const cmsReviews = cms?.reviews?.items?.length ? cms.reviews : null;
@@ -38,69 +33,63 @@ export function ReviewsSection({ index }: { index?: string }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="py-24 sm:py-32" data-testid="section-reviews">
+    <section id="reviews" aria-labelledby="reviews-title" className="pb-24 sm:pb-32" data-testid="section-reviews">
       <div className="site-container">
-        <SectionHeader
-          id="reviews-title"
-          index={index}
-          eyebrow={t("nav.reviews")}
-          title={t("reviews.title1")}
-          accent={t("reviews.title2")}
-          subtitle={t("reviews.subtitle")}
-        />
-        <div className="mt-14 grid gap-10 lg:mt-16 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <div className="panel p-8 lg:sticky lg:top-[calc(var(--header-h)+2rem)]" data-testid="rating-summary">
-              <p className="eyebrow">{t("reviews.readAll")}</p>
-              <p className="mt-6 font-display text-7xl font-bold leading-none tracking-[-0.03em] text-foreground">{summary.average}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{t("reviews.outOf")}</p>
+        <SectionHeader id="reviews-title" title={t("reviews.title1")} accent={t("reviews.title2")} subtitle={t("reviews.subtitle")} />
+        <div className="mt-12 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4" data-testid="rating-summary">
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+              <p className="flex items-baseline gap-3">
+                <span className="readout text-7xl leading-none text-foreground">{summary.average}</span>
+                <span className="text-muted-foreground">{t("reviews.outOf")}</span>
+              </p>
               <Stars rating={summary.average} className="mt-4 [&_svg]:h-5 [&_svg]:w-5" />
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {summary.total} {t("reviews.ratings")}
               </p>
-              <ul className="mt-8 space-y-2.5">
-                {distribution.map((row) => (
-                  <li key={row.stars} className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="w-3 text-right font-display font-semibold">{row.stars}</span>
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                      <span className="block h-full rounded-full bg-foreground/60" style={{ width: `${(row.count / max) * 100}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <table className="mt-8 w-full max-w-sm text-sm">
+                <caption className="sr-only">{t("reviews.ratings")}</caption>
+                <tbody>
+                  {distribution.map((row) => (
+                    <tr key={row.stars}>
+                      <th scope="row" className="w-6 py-1.5 pr-3 text-left font-display font-bold text-foreground">
+                        {row.stars}
+                      </th>
+                      <td className="py-1.5">
+                        <span className="block h-2 bg-foreground/10">
+                          <span className="block h-full bg-foreground/75" style={{ width: `${(row.count / max) * 100}%` }} />
+                        </span>
+                      </td>
+                      <td className="w-12 py-1.5 pl-3 text-right tabular-nums text-muted-foreground">{row.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </Reveal>
-          <div className="lg:col-span-8">
-          <div id="reviews-list" className="gap-5 sm:columns-2 [&>*]:mb-5">
-            {items.map((r, i) => (
-              <Reveal key={i} delay={(i % 2) * 80} className={cn("break-inside-avoid", !expanded && i >= MOBILE_VISIBLE && "max-sm:hidden")}>
-                <figure className="panel p-7" data-testid={`card-review-${i}`}>
-                  <Stars rating={r.rating} />
-                  <blockquote className="mt-4">
-                    <p className="font-display text-lg font-semibold text-foreground">{r.title}</p>
-                    <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-foreground">{r.text}</p>
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-                    <span className="font-semibold text-foreground">{r.name}</span>
-                    <span aria-hidden>·</span>
-                    <span>{r.date}</span>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
           </div>
-          {!expanded && items.length > MOBILE_VISIBLE && (
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              aria-controls="reviews-list"
-              aria-expanded={expanded}
-              className={actionClass("outline", "md", "w-full sm:hidden")}
-            >
-              {t("reviews.readAll")} ({items.length})
-              <ChevronDown aria-hidden />
-            </button>
-          )}
+          <div className="lg:col-span-8">
+            <ul id="reviews-list" className="grid gap-x-10 sm:grid-cols-2">
+              {items.map((r, i) => (
+                <li key={i} className={cn("border-t border-border py-7", !expanded && i >= MOBILE_VISIBLE && "max-sm:hidden")} data-testid={`card-review-${i}`}>
+                  <figure>
+                    <Stars rating={r.rating} />
+                    <blockquote className="mt-3">
+                      <p className="font-display text-lg font-bold text-foreground">{r.title}</p>
+                      <p className="mt-2 text-muted-foreground">{r.text}</p>
+                    </blockquote>
+                    <figcaption className="mt-4 text-sm text-muted-foreground">
+                      <span className="font-semibold text-foreground">{r.name}</span>, {r.date}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+            {!expanded && items.length > MOBILE_VISIBLE && (
+              <button type="button" onClick={() => setExpanded(true)} aria-controls="reviews-list" aria-expanded={expanded} className={actionClass("outline", "md", "w-full sm:hidden")}>
+                {t("reviews.readAll")} ({items.length})
+                <ChevronDown aria-hidden />
+              </button>
+            )}
           </div>
         </div>
       </div>

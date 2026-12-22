@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { fetchPublishedNews } from "@/lib/news-api";
-import { sortNewsByDateDesc, type NewsItem } from "@shared/news-types";
-import { NewsCard } from "@/components/NewsCard";
+import { formatNewsDate, newsDisplayDateValue, newsExcerpt, parseNewsDate, sortNewsByDateDesc, type NewsItem } from "@shared/news-types";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import { Reveal } from "@/components/site/Reveal";
 import { actionClass } from "@/components/site/Action";
 
 const HOME_NEWS_COUNT = 3;
 
-export function NewsSection({ index }: { index?: string }) {
-  const { t } = useI18n();
+/** Latest news as a dated log. */
+export function NewsSection(_props: { index?: string }) {
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<NewsItem[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -32,48 +30,59 @@ export function NewsSection({ index }: { index?: string }) {
   }, [load]);
 
   return (
-    <section id="news" aria-labelledby="news-title" className="border-t border-border py-24 sm:py-32" data-testid="section-news">
+    <section id="news" aria-labelledby="news-title" className="pb-24 sm:pb-32" data-testid="section-news">
       <div className="site-container">
         <SectionHeader
           id="news-title"
-          index={index}
-          eyebrow={t("nav.news")}
           title={t("news.title1")}
           accent={t("news.title2")}
           subtitle={t("news.subtitle")}
           action={
             <Link href="/news" className={actionClass("outline")} data-testid="link-news-all">
               {t("news.viewAll")}
-              <ArrowRight aria-hidden />
             </Link>
           }
         />
-        <div className="mt-14" aria-live="polite" aria-busy={state === "loading"}>
+        <div className="mt-10 sm:mt-12" aria-live="polite" aria-busy={state === "loading"}>
           {state === "loading" && (
-            <div className="grid gap-5 md:grid-cols-3">
+            <ul className="sheet border-b border-border">
               {Array.from({ length: HOME_NEWS_COUNT }).map((_, i) => (
-                <div key={i} className="h-80 animate-pulse rounded-2xl border border-border bg-muted/60" />
+                <li key={i} className="py-7">
+                  <div className="h-5 w-2/3 animate-pulse rounded-sm bg-muted" />
+                  <div className="mt-3 h-4 w-1/2 animate-pulse rounded-sm bg-muted" />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
           {state === "error" && (
-            <div className="panel flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-start gap-4 border-y border-border py-7 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-muted-foreground">{t("news.loadError")}</p>
               <button type="button" onClick={() => void load()} className={actionClass("outline")}>
                 {t("news.retry")}
               </button>
             </div>
           )}
-          {state === "ready" && items.length === 0 && <p className="text-muted-foreground">{t("news.empty")}</p>}
+          {state === "ready" && items.length === 0 && <p className="border-y border-border py-7 text-muted-foreground">{t("news.empty")}</p>}
           {state === "ready" && items.length > 0 && (
-            <ul className="grid gap-5 md:grid-cols-3">
-              {items.map((item, i) => (
-                <li key={item.slug}>
-                  <Reveal delay={i * 70} className="h-full">
-                    <NewsCard item={item} compact />
-                  </Reveal>
-                </li>
-              ))}
+            <ul className="sheet border-b border-border">
+              {items.map((item) => {
+                const value = newsDisplayDateValue(item);
+                const label = formatNewsDate(value, locale);
+                const iso = parseNewsDate(value)?.toISOString();
+                return (
+                  <li key={item.slug} className="group relative grid gap-3 py-7 sm:grid-cols-12 sm:gap-8" data-testid={`news-card-${item.slug}`}>
+                    <p className="font-display text-sm font-bold text-muted-foreground sm:col-span-3 sm:pt-1">{iso ? <time dateTime={iso}>{label}</time> : label}</p>
+                    <div className="sm:col-span-8">
+                      <h3 className="display-md text-foreground">
+                        <Link href={`/news/${item.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
+                          {item.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 max-w-[62ch] text-muted-foreground">{newsExcerpt(item.content, 160)}</p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

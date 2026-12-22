@@ -3,7 +3,6 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
 import { pickLocalized } from "@/lib/localized-text";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import { Reveal } from "@/components/site/Reveal";
 import armenImg from "@assets/team-armen-asatryan.webp";
 import gerasimImg from "@assets/team-gerasim-israyelyan.webp";
 import ishkhanImg from "@assets/team-ishkhan-gevorgyan.webp";
@@ -23,7 +22,7 @@ const imageMap: Record<string, string> = {
 /** The default CMS payload ships team rows without photos; match them to bundled photos by name. */
 const bundledPhotoByName: Record<string, string> = Object.fromEntries(teamMembers.map((m) => [m.name, imageMap[m.image]]));
 
-export function TeamSection({ index }: { index?: string }) {
+export function TeamSection(_props: { index?: string }) {
   const { t, locale } = useI18n();
   const cms = useMarketingSitePayload();
   // When the CMS defines `teamMembers` (even empty) it wins; otherwise use the bundled team.
@@ -34,21 +33,19 @@ export function TeamSection({ index }: { index?: string }) {
   if (!members.length) return null;
 
   return (
-    <section id="team" aria-labelledby="team-title" className="border-t border-border py-24 sm:py-32" data-testid="section-team">
+    <section id="team" aria-labelledby="team-title" className="pb-24 sm:pb-32" data-testid="section-team">
       <div className="site-container">
         <SectionHeader
           id="team-title"
-          index={index}
-          eyebrow={t("nav.team")}
           title={t("team.title1")}
           accent={t("team.title2")}
           subtitle={t("team.subtitle")}
         />
-        <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 sm:mt-16 md:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:mt-14 md:grid-cols-3 lg:grid-cols-5">
           {members.map((m, i) => (
             <li key={`${m.name}-${i}`} data-testid={`card-team-${i}`}>
-              <Reveal delay={(i % 6) * 60} className="group">
-                <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-border bg-muted">
+              <div className="group">
+                <div className="aspect-[4/5] overflow-hidden rounded-sm bg-muted">
                   {m.photo ? (
                     <img
                       src={m.photo}
@@ -57,7 +54,7 @@ export function TeamSection({ index }: { index?: string }) {
                       decoding="async"
                       width={400}
                       height={500}
-                      className="h-full w-full object-cover object-top grayscale transition-[filter,transform] duration-700 group-hover:scale-[1.03] group-hover:grayscale-0"
+                      className="h-full w-full object-cover object-top grayscale transition-[filter,transform] duration-700 group-hover:grayscale-0"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center font-display text-4xl font-semibold text-muted-foreground" aria-hidden>
@@ -65,9 +62,9 @@ export function TeamSection({ index }: { index?: string }) {
                     </div>
                   )}
                 </div>
-                <h3 className="mt-4 font-display text-base font-semibold text-foreground">{m.name}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{m.role}</p>
-              </Reveal>
+                <h3 className="mt-4 border-t border-foreground/70 pt-3 font-display text-base font-bold text-foreground">{m.name}</h3>
+                <p className="mt-0.5 text-[0.95rem] text-muted-foreground">{m.role}</p>
+              </div>
             </li>
           ))}
         </ul>

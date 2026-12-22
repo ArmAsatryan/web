@@ -1,4 +1,6 @@
 import { useEffect, type ComponentType } from "react";
+import { useI18n } from "@/hooks/use-i18n";
+import { ScaleGauge } from "@/components/site/ScaleGauge";
 import type { MarketingSectionId } from "@shared/marketing-site-types";
 import { HOME_PAGE_DESCRIPTION, HOME_PAGE_KEYWORDS, HOME_PAGE_TITLE } from "@/data/home-seo";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -17,8 +19,7 @@ import { NewsSection } from "@/components/home/NewsSection";
 import { TeamSection } from "@/components/home/TeamSection";
 import { ContactSection } from "@/components/home/ContactSection";
 
-/** Sections that carry a running "01, 02…" index in their label. */
-const NUMBERED: Record<Exclude<MarketingSectionId, "hero" | "metrics">, ComponentType<{ index?: string }>> = {
+const SECTIONS: Record<Exclude<MarketingSectionId, "hero" | "metrics">, ComponentType<{ index?: string }>> = {
   film: FilmSection,
   features: FeaturesSection,
   showcase: ShowcaseSection,
@@ -29,6 +30,20 @@ const NUMBERED: Record<Exclude<MarketingSectionId, "hero" | "metrics">, Componen
   news: NewsSection,
   team: TeamSection,
   contact: ContactSection,
+};
+
+/** i18n key for the scale gauge's label of each section. */
+const GAUGE_LABEL: Partial<Record<MarketingSectionId, string>> = {
+  film: "film.eyebrow",
+  features: "nav.features",
+  showcase: "showcase.eyebrow",
+  pricing: "nav.pricing",
+  b2b: "nav.business",
+  partners: "nav.partners",
+  reviews: "nav.reviews",
+  news: "nav.news",
+  team: "nav.team",
+  contact: "nav.contact",
 };
 
 /** Scroll to `/#section` after the page has rendered (links from other pages). */
@@ -43,6 +58,7 @@ function useInitialHashScroll() {
 
 export function HomePage() {
   const site = useSiteConfig();
+  const { t } = useI18n();
 
   usePageMeta({
     title: site.seo.title ?? HOME_PAGE_TITLE,
@@ -54,17 +70,16 @@ export function HomePage() {
   });
   useInitialHashScroll();
 
-  let n = 0;
-  const heroFirst = site.sections[0] === "hero";
+  const stops = site.sections.filter((id) => GAUGE_LABEL[id]).map((id) => ({ id, label: t(GAUGE_LABEL[id]!) }));
 
   return (
-    <PageShell overHero={heroFirst}>
+    <PageShell>
+      <ScaleGauge stops={stops} />
       {site.sections.map((id) => {
         if (id === "hero") return <HeroSection key={id} showFilmLink={site.sections.includes("film")} />;
         if (id === "metrics") return <MetricsSection key={id} />;
-        const Section = NUMBERED[id];
-        n += 1;
-        return <Section key={id} index={String(n).padStart(2, "0")} />;
+        const Section = SECTIONS[id];
+        return <Section key={id} />;
       })}
     </PageShell>
   );

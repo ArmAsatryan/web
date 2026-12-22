@@ -3,71 +3,75 @@
 @tailwind utilities;
 
 /*
- * BALLISTiQ design tokens.
- * Dark is the default surface; light is a warm paper tone. Brand blue comes from the logo "i".
- * --primary is the fill blue (passes AA with white text); --brand is the accent blue for text/lines.
+ * BALLISTiQ "precision instrument" tokens.
+ * Light alloy is the default surface; dark is a blue-graphite instrument body.
+ * --primary is the button fill (AA with white). --brand is blue for text and links.
+ * --line is the logo blue for drawn lines (trajectory, scales). --signal is the reticle red,
+ * used only for the aim point.
  */
 :root {
   --button-outline: rgba(0, 0, 0, 0.1);
   --badge-outline: rgba(0, 0, 0, 0.05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0, 0, 0, 0.03);
-  --elevate-2: rgba(0, 0, 0, 0.08);
+  --elevate-2: rgba(0, 0, 0, 0.07);
 
-  --background: 40 14% 96%;
-  --foreground: 220 20% 8%;
-  --border: 220 10% 86%;
-  --card: 0 0% 100%;
-  --card-foreground: 220 20% 8%;
-  --card-border: 220 10% 88%;
-  --sidebar: 40 10% 94%;
-  --sidebar-foreground: 220 20% 8%;
-  --sidebar-border: 220 10% 86%;
-  --sidebar-primary: 210 100% 42%;
+  --background: 204 16% 94%;
+  --foreground: 213 17% 13%;
+  --border: 208 13% 80%;
+  --card: 210 20% 98%;
+  --card-foreground: 213 17% 13%;
+  --card-border: 208 13% 82%;
+  --sidebar: 204 16% 92%;
+  --sidebar-foreground: 213 17% 13%;
+  --sidebar-border: 208 13% 80%;
+  --sidebar-primary: 209 90% 39%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 10% 90%;
-  --sidebar-accent-foreground: 220 20% 8%;
-  --sidebar-ring: 210 100% 42%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 220 20% 8%;
-  --popover-border: 220 10% 86%;
-  --primary: 210 100% 42%;
+  --sidebar-accent: 206 13% 89%;
+  --sidebar-accent-foreground: 213 17% 13%;
+  --sidebar-ring: 209 90% 39%;
+  --popover: 210 20% 98%;
+  --popover-foreground: 213 17% 13%;
+  --popover-border: 208 13% 80%;
+  --primary: 209 90% 39%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 40 8% 90%;
-  --secondary-foreground: 220 20% 8%;
-  --muted: 40 8% 91%;
-  --muted-foreground: 220 8% 36%;
-  --accent: 40 8% 90%;
-  --accent-foreground: 220 20% 8%;
-  --destructive: 0 72% 42%;
+  --secondary: 206 13% 89%;
+  --secondary-foreground: 213 17% 13%;
+  --muted: 206 13% 90%;
+  --muted-foreground: 209 10% 38%;
+  --accent: 206 13% 89%;
+  --accent-foreground: 213 17% 13%;
+  --destructive: 3 70% 44%;
   --destructive-foreground: 0 0% 100%;
-  --input: 220 10% 80%;
-  --ring: 210 100% 42%;
-  --brand: 210 100% 40%;
-  --signal: 21 100% 48%;
-  --surface-2: 40 10% 92%;
-  --chart-1: 210 100% 42%;
-  --chart-2: 142 60% 35%;
-  --chart-3: 262 52% 45%;
-  --chart-4: 21 100% 48%;
-  --chart-5: 340 70% 45%;
+  --input: 208 12% 70%;
+  --ring: 209 90% 39%;
+  --brand: 209 90% 37%;
+  --line: 207 100% 51%;
+  --signal: 3 70% 51%;
+  --surface-2: 206 13% 90%;
+  --graphite: 213 17% 13%;
+  --chart-1: 207 100% 51%;
+  --chart-2: 142 50% 36%;
+  --chart-3: 262 40% 48%;
+  --chart-4: 3 70% 51%;
+  --chart-5: 38 90% 45%;
 
-  --font-sans: "Inter Variable", Inter, "Noto Sans Armenian", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: Jura, "Inter Variable", "Noto Sans Armenian", system-ui, sans-serif;
+  --font-sans: Barlow, "Noto Sans Armenian", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Jura, Barlow, "Noto Sans Armenian", system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --radius: 0.75rem;
-  --shadow-2xs: 0 1px 2px 0 hsl(220 20% 8% / 0.04);
-  --shadow-xs: 0 1px 2px 0 hsl(220 20% 8% / 0.05);
-  --shadow-sm: 0 1px 3px 0 hsl(220 20% 8% / 0.06), 0 1px 2px -1px hsl(220 20% 8% / 0.05);
-  --shadow: 0 2px 6px 0 hsl(220 20% 8% / 0.07), 0 1px 2px -1px hsl(220 20% 8% / 0.05);
-  --shadow-md: 0 6px 16px -4px hsl(220 20% 8% / 0.1);
-  --shadow-lg: 0 16px 40px -12px hsl(220 20% 8% / 0.16);
-  --shadow-xl: 0 24px 60px -20px hsl(220 20% 8% / 0.22);
-  --shadow-2xl: 0 32px 80px -24px hsl(220 20% 8% / 0.28);
+  --radius: 0.375rem;
+  --shadow-2xs: 0 1px 0 0 hsl(213 17% 13% / 0.04);
+  --shadow-xs: 0 1px 2px 0 hsl(213 17% 13% / 0.05);
+  --shadow-sm: 0 1px 2px 0 hsl(213 17% 13% / 0.06);
+  --shadow: 0 1px 3px 0 hsl(213 17% 13% / 0.08);
+  --shadow-md: 0 4px 12px -4px hsl(213 17% 13% / 0.12);
+  --shadow-lg: 0 12px 32px -12px hsl(213 17% 13% / 0.18);
+  --shadow-xl: 0 20px 48px -18px hsl(213 17% 13% / 0.22);
+  --shadow-2xl: 0 28px 64px -24px hsl(213 17% 13% / 0.28);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
-  --header-h: 4.25rem;
+  --header-h: 4rem;
 
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
@@ -92,51 +96,53 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.08);
 
-  --background: 220 14% 4%;
-  --foreground: 40 12% 95%;
-  --border: 220 9% 15%;
-  --card: 220 12% 7%;
-  --card-foreground: 40 12% 95%;
-  --card-border: 220 9% 13%;
-  --sidebar: 220 12% 6%;
-  --sidebar-foreground: 40 12% 95%;
-  --sidebar-border: 220 9% 13%;
-  --sidebar-primary: 210 100% 46%;
+  --background: 210 17% 9%;
+  --foreground: 206 15% 92%;
+  --border: 210 14% 20%;
+  --card: 210 16% 12%;
+  --card-foreground: 206 15% 92%;
+  --card-border: 210 14% 19%;
+  --sidebar: 210 16% 11%;
+  --sidebar-foreground: 206 15% 92%;
+  --sidebar-border: 210 14% 19%;
+  --sidebar-primary: 209 90% 42%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 9% 12%;
-  --sidebar-accent-foreground: 40 12% 95%;
-  --sidebar-ring: 208 100% 62%;
-  --popover: 220 12% 8%;
-  --popover-foreground: 40 12% 95%;
-  --popover-border: 220 9% 16%;
-  --primary: 210 100% 46%;
+  --sidebar-accent: 210 16% 16%;
+  --sidebar-accent-foreground: 206 15% 92%;
+  --sidebar-ring: 207 100% 66%;
+  --popover: 210 16% 12%;
+  --popover-foreground: 206 15% 92%;
+  --popover-border: 210 14% 22%;
+  --primary: 209 90% 42%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 220 9% 12%;
-  --secondary-foreground: 40 12% 95%;
-  --muted: 220 9% 11%;
-  --muted-foreground: 220 7% 64%;
-  --accent: 220 9% 12%;
-  --accent-foreground: 40 12% 95%;
-  --destructive: 0 72% 50%;
+  --secondary: 210 16% 16%;
+  --secondary-foreground: 206 15% 92%;
+  --muted: 210 16% 15%;
+  --muted-foreground: 207 11% 64%;
+  --accent: 210 16% 16%;
+  --accent-foreground: 206 15% 92%;
+  --destructive: 4 90% 62%;
   --destructive-foreground: 0 0% 100%;
-  --input: 220 9% 20%;
-  --ring: 208 100% 62%;
-  --brand: 208 100% 63%;
-  --signal: 21 100% 56%;
-  --surface-2: 220 12% 9%;
-  --chart-1: 208 100% 63%;
-  --chart-2: 142 60% 55%;
-  --chart-3: 262 52% 65%;
-  --chart-4: 21 100% 56%;
-  --chart-5: 340 70% 62%;
-  --shadow-2xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+  --input: 210 12% 28%;
+  --ring: 207 100% 66%;
+  --brand: 207 100% 68%;
+  --line: 207 100% 58%;
+  --signal: 4 100% 64%;
+  --surface-2: 210 16% 13%;
+  --graphite: 210 17% 7%;
+  --chart-1: 207 100% 58%;
+  --chart-2: 142 50% 55%;
+  --chart-3: 262 50% 70%;
+  --chart-4: 4 100% 64%;
+  --chart-5: 38 90% 60%;
+  --shadow-2xs: 0 1px 0 0 hsl(0 0% 0% / 0.3);
   --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
-  --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.35);
-  --shadow: 0 2px 6px 0 hsl(0 0% 0% / 0.4);
-  --shadow-md: 0 6px 16px -4px hsl(0 0% 0% / 0.5);
-  --shadow-lg: 0 16px 40px -12px hsl(0 0% 0% / 0.6);
-  --shadow-xl: 0 24px 60px -20px hsl(0 0% 0% / 0.65);
-  --shadow-2xl: 0 32px 80px -24px hsl(0 0% 0% / 0.7);
+  --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.35);
+  --shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.4);
+  --shadow-md: 0 4px 12px -4px hsl(0 0% 0% / 0.5);
+  --shadow-lg: 0 12px 32px -12px hsl(0 0% 0% / 0.6);
+  --shadow-xl: 0 20px 48px -18px hsl(0 0% 0% / 0.65);
+  --shadow-2xl: 0 28px 64px -24px hsl(0 0% 0% / 0.7);
 }
 
 @layer base {
@@ -146,14 +152,15 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--header-h) + 1rem);
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
 
   h1, h2, h3, h4 {
@@ -166,13 +173,13 @@
   }
 
   ::selection {
-    background: hsl(var(--brand) / 0.28);
+    background: hsl(var(--line) / 0.25);
   }
 
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 3px;
-    border-radius: 6px;
+    border-radius: 2px;
   }
 }
 
@@ -249,41 +256,64 @@
 
 
 @layer components {
-  /* Page container on the 12-column grid. */
+  /* Page container. On wide screens a 4rem left gutter carries the scale gauge. */
   .site-container {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 xl:pl-24 xl:pr-10;
   }
 
-  /* Small uppercase instrument label: "01 — Product". */
-  .eyebrow {
-    @apply font-display text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground;
-  }
-
+  /* Type scale (Jura display, about a 1.333 ratio). */
   .display-xl {
-    @apply font-display font-bold leading-[0.98] tracking-[-0.01em];
-    font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+    @apply font-display font-bold leading-[1.0];
+    font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+    letter-spacing: -0.012em;
   }
 
   .display-lg {
-    @apply font-display font-bold leading-[1.04] tracking-[-0.005em];
-    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    @apply font-display font-bold leading-[1.06];
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    letter-spacing: -0.008em;
+  }
+
+  .display-md {
+    @apply font-display font-semibold leading-[1.15];
+    font-size: clamp(1.35rem, 2vw, 1.6rem);
   }
 
   .lede {
-    @apply text-base leading-relaxed text-muted-foreground sm:text-lg;
+    @apply max-w-[60ch] text-[1.125rem] leading-[1.6] text-muted-foreground;
   }
 
-  /* Hairline surface used for panels instead of heavy cards. */
+  /* Compatibility classes still used by the news and legal pages. */
+  .eyebrow {
+    @apply text-[0.8125rem] font-medium text-muted-foreground;
+  }
+
   .panel {
-    @apply rounded-2xl border border-border bg-card;
+    @apply rounded-lg border border-border bg-card;
   }
 
   .hairline-grid {
-    @apply grid gap-px overflow-hidden rounded-2xl border border-border bg-border;
+    @apply grid gap-px overflow-hidden rounded-lg border border-border bg-border;
   }
 
   .hairline-grid > * {
-    @apply bg-background;
+    @apply bg-card;
+  }
+
+  /* Instrument readout numerals. */
+  .readout {
+    @apply font-display font-bold tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  /* Field label on the instrument and in data sheets: small, sentence case. */
+  .field-label {
+    @apply text-[0.8125rem] font-medium leading-tight text-muted-foreground;
+  }
+
+  /* A hairline data-sheet table: rows separated by rules, no boxes. */
+  .sheet > * + * {
+    @apply border-t border-border;
   }
 
   .link-underline {
@@ -298,46 +328,101 @@
   .link-underline:focus-visible {
     background-size: 100% 1px;
   }
+
+  /* Range control: a fine track with a square, turret-like thumb. */
+  .range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .range-input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: hsl(var(--foreground) / 0.25);
+  }
+
+  .range-input::-moz-range-track {
+    height: 2px;
+    background: hsl(var(--foreground) / 0.25);
+  }
+
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 22px;
+    margin-top: -10px;
+    border-radius: 2px;
+    background: hsl(var(--foreground));
+    box-shadow: 0 0 0 3px hsl(var(--card));
+  }
+
+  .range-input::-moz-range-thumb {
+    width: 14px;
+    height: 22px;
+    border: 0;
+    border-radius: 2px;
+    background: hsl(var(--foreground));
+    box-shadow: 0 0 0 3px hsl(var(--card));
+  }
+
+  .range-input:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* Corner registration marks around a framed image (film, B2B panel). */
+  .reg-marks {
+    position: relative;
+  }
+
+  .reg-marks::before,
+  .reg-marks::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    border-color: hsl(var(--foreground) / 0.55);
+  }
+
+  .reg-marks::before {
+    top: -9px;
+    left: -9px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .reg-marks::after {
+    bottom: -9px;
+    right: -9px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
 }
 
-/* Scroll reveal (see components/site/Reveal.tsx). */
-.reveal {
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* Reticle draw-in in the hero. */
-.reticle-draw {
+/* Lines that draw themselves once (pathLength="1" on the SVG element). */
+.draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: reticle-draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-  animation-delay: var(--draw-delay, 0ms);
 }
 
-@keyframes reticle-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+.draw.is-drawn {
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.55, 0, 0.2, 1);
+  transition-delay: var(--draw-delay, 0ms);
+  stroke-dashoffset: 0;
 }
 
-.hero-image {
-  animation: hero-settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* Callout labels fade in after their leader line has drawn. */
+.callout-label {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  transition-delay: var(--draw-delay, 0ms);
 }
 
-@keyframes hero-settle {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1.02);
-  }
+.is-drawn .callout-label,
+.callout-label.is-drawn {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -345,19 +430,12 @@
     scroll-behavior: auto;
   }
 
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .reticle-draw {
-    animation: none;
+  .draw {
     stroke-dashoffset: 0;
   }
 
-  .hero-image {
-    animation: none;
+  .callout-label {
+    opacity: 1;
   }
 
   *,
@@ -365,12 +443,17 @@
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
 /* Legal and article pages. */
+.prose-ballistiq {
+  max-width: 68ch;
+}
+
 .prose-ballistiq h2 {
-  @apply mb-3 mt-12 font-display text-2xl font-semibold text-foreground;
+  @apply mb-3 mt-12 border-t border-border pt-8 font-display text-2xl font-semibold text-foreground;
 }
 
 .prose-ballistiq h3 {

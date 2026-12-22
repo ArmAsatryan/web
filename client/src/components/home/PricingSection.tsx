@@ -1,5 +1,5 @@
 import { Check, Minus } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/hooks/use-i18n";
 import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
@@ -8,27 +8,24 @@ import { useSiteConfig } from "@/lib/site-config";
 import { detectMobilePlatformFromNavigator } from "@/lib/storeLinks";
 import { pricingFeatures, pricingTiers } from "@/data/siteContent";
 import { SectionHeader } from "@/components/site/SectionHeader";
-import { Reveal } from "@/components/site/Reveal";
 import { ActionLink } from "@/components/site/Action";
 
-export function PricingSection({ index }: { index?: string }) {
+/** Premium plans as a selector with one price readout, beside a Free / Premium comparison sheet. */
+export function PricingSection(_props: { index?: string }) {
   const { t, locale } = useI18n();
   const cms = useMarketingSitePayload();
   const site = useSiteConfig();
   const cmsPricing = cms?.pricing?.tiers?.length && cms?.pricing?.featureRows?.length ? cms.pricing : null;
 
   const tiers = cmsPricing
-    ? cmsPricing.tiers.map((tier) => ({
-        name: pickLocalized(tier.name, locale),
-        price: tier.price,
-        perMonth: pickLocalized(tier.perMonthLabel, locale),
-        highlighted: tier.highlighted,
-      }))
+    ? cmsPricing.tiers.map((tier) => ({ name: pickLocalized(tier.name, locale), price: tier.price, perMonth: pickLocalized(tier.perMonthLabel, locale), highlighted: tier.highlighted }))
     : pricingTiers.map((tier) => ({ name: t(tier.nameKey), price: tier.price, perMonth: t(tier.perMonthKey), highlighted: tier.highlighted }));
-
   const rows = cmsPricing
     ? cmsPricing.featureRows.map((r) => ({ label: pickLocalized(r.label, locale), free: r.free, premium: r.premium }))
     : pricingFeatures.map((r) => ({ label: t(r.nameKey), free: r.free, premium: r.premium }));
+
+  const [selected, setSelected] = useState(() => Math.max(0, tiers.findIndex((x) => x.highlighted)));
+  const tier = tiers[Math.min(selected, tiers.length - 1)];
 
   const appHref = useMemo(() => {
     if (typeof navigator === "undefined") return site.store.appStore;
@@ -38,95 +35,91 @@ export function PricingSection({ index }: { index?: string }) {
   const Mark = ({ on }: { on: boolean }) =>
     on ? (
       <>
-        <Check className="mx-auto h-[1.1rem] w-[1.1rem] text-brand" strokeWidth={2.2} aria-hidden />
+        <Check className="mx-auto h-[1.1rem] w-[1.1rem] text-foreground" strokeWidth={2.4} aria-hidden />
         <span className="sr-only">{t("pricing.included")}</span>
       </>
     ) : (
       <>
-        <Minus className="mx-auto h-[1.1rem] w-[1.1rem] text-muted-foreground/40" aria-hidden />
+        <Minus className="mx-auto h-[1.1rem] w-[1.1rem] text-muted-foreground/50" aria-hidden />
         <span className="sr-only">{t("pricing.notIncluded")}</span>
       </>
     );
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="border-t border-border bg-surface-2/40 py-24 sm:py-32" data-testid="section-pricing">
+    <section id="pricing" aria-labelledby="pricing-title" className="py-24 sm:py-32" data-testid="section-pricing">
       <div className="site-container">
-        <SectionHeader
-          id="pricing-title"
-          index={index}
-          eyebrow={t("nav.pricing")}
-          title={t("pricing.title1")}
-          accent={t("pricing.title2")}
-          subtitle={t("pricing.subtitle")}
-        />
+        <SectionHeader id="pricing-title" title={t("pricing.title1")} accent={t("pricing.title2")} subtitle={t("pricing.subtitle")} />
 
-        <div className="mt-14 grid gap-6 lg:mt-16 lg:grid-cols-12">
-          <Reveal className="flex flex-col gap-4 lg:col-span-5">
-            <p className="eyebrow">{t("pricing.plans")}</p>
-            <div className={cn("grid gap-4", tiers.length > 1 && "sm:grid-cols-2 lg:grid-cols-1")}>
-              {tiers.map((tier, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "relative rounded-2xl border bg-card p-7 transition-colors",
-                    tier.highlighted ? "border-brand/60 shadow-[0_0_0_1px_hsl(var(--brand)/0.25)]" : "border-border",
-                  )}
-                  data-testid={`card-pricing-tier-${i}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">{tier.name}</p>
-                    {tier.highlighted && (
-                      <span className="rounded-full bg-brand/12 px-2.5 py-1 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-brand ring-1 ring-brand/30">
-                        {t("pricing.popular")}
-                      </span>
-                    )}
+        <div className="mt-12 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            {tier && (
+              <div className="rounded-lg border border-border bg-card p-6 sm:p-8">
+                {tiers.length > 1 && (
+                  <div role="radiogroup" aria-label={t("pricing.plans")} className="inline-flex rounded-md border border-border p-1">
+                    {tiers.map((x, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        role="radio"
+                        aria-checked={i === selected}
+                        onClick={() => setSelected(i)}
+                        className={cn(
+                          "rounded-[3px] px-4 py-2 font-display text-sm font-bold transition-colors",
+                          i === selected ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                        )}
+                        data-testid={`card-pricing-tier-${i}`}
+                      >
+                        {x.name}
+                        {x.highlighted && <span className={cn("ml-2 text-xs font-semibold", i === selected ? "text-background/70" : "text-brand")}>{t("pricing.popular")}</span>}
+                      </button>
+                    ))}
                   </div>
-                  <p className="mt-5 font-display text-5xl font-bold tracking-[-0.02em] text-foreground">{tier.price}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{tier.perMonth}</p>
-                </div>
-              ))}
-            </div>
-            <ActionLink href={appHref} external size="lg" className="mt-2 w-full" data-testid="button-pricing-cta">
-              {t("pricing.cta")}
-            </ActionLink>
-            <p className="text-center text-sm text-muted-foreground">{t("pricing.desc")}</p>
-          </Reveal>
+                )}
+                <p key={selected} className="readout mt-8 text-6xl leading-none text-foreground motion-safe:animate-readout" aria-live="polite">
+                  {tier.price}
+                </p>
+                <p className="mt-3 text-muted-foreground">{tier.perMonth}</p>
+                <ActionLink href={appHref} external size="lg" className="mt-8 w-full" data-testid="button-pricing-cta">
+                  {t("pricing.cta")}
+                </ActionLink>
+                <p className="mt-4 text-sm text-muted-foreground">{t("pricing.desc")}</p>
+              </div>
+            )}
+          </div>
 
-          <Reveal className="lg:col-span-7" delay={100}>
-            <div className="overflow-hidden rounded-2xl border border-border bg-card" data-testid="card-pricing-feature-legend">
-              <table className="w-full text-left">
-                <caption className="sr-only">{t("pricing.compare")}</caption>
-                <thead>
-                  <tr className="border-b border-border">
-                    <th scope="col" className="px-6 py-5 font-display text-sm font-semibold text-foreground sm:px-8">
-                      {t("pricing.options")}
+          <div className="lg:col-span-7">
+            <table className="w-full border-y border-foreground/70 text-left" data-testid="card-pricing-feature-legend">
+              <caption className="sr-only">{t("pricing.compare")}</caption>
+              <thead>
+                <tr className="border-b border-border">
+                  <th scope="col" className="py-4 pr-4 font-display text-sm font-bold text-foreground">
+                    {t("pricing.options")}
+                  </th>
+                  <th scope="col" className="w-24 py-4 text-center font-display text-sm font-bold text-muted-foreground sm:w-32">
+                    {t("pricing.free")}
+                  </th>
+                  <th scope="col" className="w-24 bg-foreground/[0.04] py-4 text-center font-display text-sm font-bold text-foreground sm:w-32">
+                    {t("pricing.premium")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr key={i} className="border-b border-border last:border-b-0" data-testid={`row-pricing-feature-${i}`}>
+                    <th scope="row" className="py-3.5 pr-4 font-normal text-foreground">
+                      {r.label}
                     </th>
-                    <th scope="col" className="w-24 px-2 py-5 text-center font-display text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:w-32">
-                      {t("pricing.free")}
-                    </th>
-                    <th scope="col" className="w-24 px-2 py-5 text-center font-display text-xs font-semibold uppercase tracking-[0.14em] text-brand sm:w-32">
-                      {t("pricing.premium")}
-                    </th>
+                    <td className="py-3.5 text-center">
+                      <Mark on={r.free} />
+                    </td>
+                    <td className="bg-foreground/[0.04] py-3.5 text-center">
+                      <Mark on={r.premium} />
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r, i) => (
-                    <tr key={i} className="border-b border-border/70 last:border-b-0" data-testid={`row-pricing-feature-${i}`}>
-                      <th scope="row" className="px-6 py-4 text-[0.95rem] font-normal text-foreground sm:px-8">
-                        {r.label}
-                      </th>
-                      <td className="px-2 py-4 text-center">
-                        <Mark on={r.free} />
-                      </td>
-                      <td className="bg-brand/[0.04] px-2 py-4 text-center">
-                        <Mark on={r.premium} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Reveal>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>

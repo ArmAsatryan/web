@@ -6,9 +6,9 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".75rem", /* 12px */
-        md: ".5rem", /* 8px */
-        sm: ".25rem", /* 4px */
+        lg: ".375rem", /* 6px: panels */
+        md: ".25rem", /* 4px: controls */
+        sm: ".125rem", /* 2px: tags */
       },
       colors: {
         // Flat / base colors (regular buttons)
@@ -54,6 +54,8 @@ export default {
         ring: "hsl(var(--ring) / <alpha-value>)",
         brand: "hsl(var(--brand) / <alpha-value>)",
         signal: "hsl(var(--signal) / <alpha-value>)",
+        line: "hsl(var(--line) / <alpha-value>)",
+        graphite: "hsl(var(--graphite) / <alpha-value>)",
         "surface-2": "hsl(var(--surface-2) / <alpha-value>)",
         chart: {
           "1": "hsl(var(--chart-1) / <alpha-value>)",
@@ -100,10 +102,15 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "readout-in": {
+          from: { opacity: "0", transform: "translateY(4px)" },
+          to: { opacity: "1", transform: "none" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        readout: "readout-in 0.25s ease-out",
       },
     },
   },

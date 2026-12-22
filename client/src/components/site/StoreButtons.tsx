@@ -34,16 +34,16 @@ function StoreLink({
       rel="noopener noreferrer"
       data-testid={testId}
       className={cn(
-        "group inline-flex h-[3.25rem] min-w-[10.5rem] items-center gap-3 rounded-xl border px-4 transition-colors duration-200",
+        "group inline-flex h-[3.25rem] min-w-[10.5rem] items-center gap-3 rounded-md border px-4 transition-colors duration-150 active:translate-y-px",
         tone === "onDark"
-          ? "border-white/15 bg-white text-neutral-950 hover:bg-white/90"
-          : "border-foreground/15 bg-foreground text-background hover:bg-foreground/90",
+          ? "border-white/15 bg-white text-graphite hover:bg-white/90"
+          : "border-foreground bg-foreground text-background hover:bg-foreground/90",
       )}
     >
       <span className="flex h-6 w-6 shrink-0 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">{icon}</span>
       <span className="flex flex-col text-left leading-none">
         <span className="text-[0.65rem] font-medium opacity-70">{top}</span>
-        <span className="mt-1 font-display text-[0.95rem] font-bold tracking-[0.02em]">{bottom}</span>
+        <span className="mt-1 font-display text-[0.95rem] font-bold">{bottom}</span>
       </span>
     </a>
   );
