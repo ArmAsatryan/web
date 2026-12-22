@@ -44,11 +44,42 @@ function useDrawOnView<T extends Element>() {
 }
 
 /** Phone and watch on the graphite instrument band, annotated like an engineering drawing. */
+/** Moves the element a few pixels against the scroll while it is on screen (none for reduced motion). */
+function useDrift<T extends HTMLElement>(range = 36) {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2); // -1..1
+      el.style.transform = `translate3d(0, ${(p * range).toFixed(1)}px, 0)`;
+    };
+    const on = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(frame);
+    };
+  }, [range]);
+  return ref;
+}
+
 export function ShowcaseSection(_props: { index?: string }) {
   const { t } = useI18n();
   const site = useSiteConfig();
   const custom = Boolean(site.showcaseImageUrl);
   const { ref, drawn } = useDrawOnView<HTMLDivElement>();
+  const drift = useDrift<HTMLDivElement>(28);
 
   return (
     <section id="showcase" aria-labelledby="showcase-title" className="dark bg-graphite py-24 text-foreground sm:py-28" data-testid="between-features-pricing-art">
@@ -58,7 +89,7 @@ export function ShowcaseSection(_props: { index?: string }) {
           {custom ? (
             <img src={site.showcaseImageUrl!} alt="BALLISTiQ on phone and watch" loading="lazy" decoding="async" className="h-auto w-full" />
           ) : (
-            <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+            <div ref={drift} className="relative w-full will-change-transform" style={{ aspectRatio: `${W} / ${H}` }}>
               <img
                 src={devicesImg}
                 alt="BALLISTiQ on two Garmin watches and three iPhones"

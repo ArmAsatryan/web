@@ -98,6 +98,9 @@ export function HeroInstrument() {
   const [units, setUnits] = useState<Units>("mil");
   const [drawn, setDrawn] = useState(false);
   const touched = useRef(false);
+  const pathRef = useRef<SVGPathElement>(null);
+  const tracerRef = useRef<SVGGElement>(null);
+  const impactRef = useRef<SVGCircleElement>(null);
   const sliderId = useId();
   const row = useMemo(() => rowAt(range), [range]);
   const [yd, pathIn, eMil, eMoa, wMil, wMoa, fps, tof] = row;
@@ -125,6 +128,59 @@ export function HeroInstrument() {
       cancelAnimationFrame(id);
     };
   }, [reduced]);
+
+  // Tracer: a round flies along the curve to the selected range (1.5x its real time of flight), then the
+  // impact marker pulses. Repeats every few seconds; off for reduced motion.
+  useEffect(() => {
+    const path = pathRef.current;
+    const tracer = tracerRef.current;
+    if (!path || !tracer || reduced || !drawn) return;
+    const total = path.getTotalLength();
+    const targetX = x(yd);
+    let lo = 0;
+    let hi = total;
+    for (let k = 0; k < 24; k++) {
+      const mid = (lo + hi) / 2;
+      if (path.getPointAtLength(mid).x < targetX) lo = mid;
+      else hi = mid;
+    }
+    const end = lo;
+    const flight = Math.max(500, tof * 1500);
+    const cycle = flight + 2600;
+    let t0 = performance.now() + 900;
+    let id = 0;
+    let impacted = false;
+    const step = (now: number) => {
+      const e = now - t0;
+      if (e < 0) {
+        tracer.style.opacity = "0";
+      } else if (e <= flight) {
+        const p = e / flight;
+        const pt = path.getPointAtLength(end * p);
+        tracer.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+        tracer.style.opacity = "1";
+        impacted = false;
+      } else {
+        tracer.style.opacity = "0";
+        if (!impacted) {
+          impacted = true;
+          const ring = impactRef.current;
+          if (ring) {
+            ring.classList.remove("impact-pulse");
+            void ring.getBoundingClientRect();
+            ring.classList.add("impact-pulse");
+          }
+        }
+        if (e > cycle) t0 = now;
+      }
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(id);
+      tracer.style.opacity = "0";
+    };
+  }, [yd, tof, reduced, drawn]);
 
   const elev = units === "mil" ? eMil.toFixed(1) : eMoa.toFixed(1);
   const wind = units === "mil" ? wMil.toFixed(1) : wMoa.toFixed(1);
@@ -187,9 +243,24 @@ export function HeroInstrument() {
               ))}
             </g>
             <path d={CURVE} pathLength={1} className={cn("draw fill-none stroke-line", drawn && "is-drawn")} strokeWidth={2.25} />
+            <path ref={pathRef} d={CURVE} className="fill-none stroke-none" aria-hidden />
+            <g ref={tracerRef} style={{ opacity: 0 }} aria-hidden>
+              <circle r={7} className="fill-signal/20" />
+              <circle r={3} className="fill-signal" />
+            </g>
             <g style={{ transform: `translateX(${x(yd)}px)`, transition: "transform 220ms cubic-bezier(.2,.7,.2,1)" }}>
               <line x1={0} x2={0} y1={PAD.t} y2={PH - PAD.b} className="stroke-foreground/35" />
             </g>
+            <circle
+              ref={impactRef}
+              cx={x(yd)}
+              cy={y(pathIn)}
+              r={5}
+              className="fill-none stroke-signal"
+              strokeWidth={1.5}
+              style={{ opacity: 0, transformBox: "fill-box", transformOrigin: "center" }}
+              aria-hidden
+            />
             <circle
               cx={x(yd)}
               cy={y(pathIn)}

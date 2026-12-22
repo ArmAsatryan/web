@@ -7,6 +7,7 @@ import { pickLocalized } from "@/lib/localized-text";
 import { ratingDistribution, ratingSummary, reviews } from "@/data/siteContent";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { actionClass } from "@/components/site/Action";
+import { useInView } from "@/hooks/use-in-view";
 
 const MOBILE_VISIBLE = 3;
 
@@ -31,6 +32,7 @@ export function ReviewsSection(_props: { index?: string }) {
   const summary = cmsReviews ? { average: cmsReviews.average, total: cmsReviews.total } : ratingSummary;
   const max = Math.max(...distribution.map((d) => d.count), 1);
   const [expanded, setExpanded] = useState(false);
+  const bars = useInView<HTMLTableElement>();
 
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="pb-24 sm:pb-32" data-testid="section-reviews">
@@ -47,17 +49,17 @@ export function ReviewsSection(_props: { index?: string }) {
               <p className="mt-2 text-sm text-muted-foreground">
                 {summary.total} {t("reviews.ratings")}
               </p>
-              <table className="mt-8 w-full max-w-sm text-sm">
+              <table ref={bars.ref} className={cn("mt-8 w-full max-w-sm text-sm", bars.inView && "in")}>
                 <caption className="sr-only">{t("reviews.ratings")}</caption>
                 <tbody>
-                  {distribution.map((row) => (
+                  {distribution.map((row, i) => (
                     <tr key={row.stars}>
                       <th scope="row" className="w-6 py-1.5 pr-3 text-left font-display font-bold text-foreground">
                         {row.stars}
                       </th>
                       <td className="py-1.5">
                         <span className="block h-2 bg-foreground/10">
-                          <span className="block h-full bg-foreground/75" style={{ width: `${(row.count / max) * 100}%` }} />
+                          <span className="m-grow block h-full bg-foreground/75" style={{ width: `${(row.count / max) * 100}%`, "--m-delay": `${i * 90}ms` } as React.CSSProperties} />
                         </span>
                       </td>
                       <td className="w-12 py-1.5 pl-3 text-right tabular-nums text-muted-foreground">{row.count}</td>

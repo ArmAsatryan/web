@@ -4,6 +4,8 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
 import { pickLocalized } from "@/lib/localized-text";
 import { SectionHeader } from "@/components/site/SectionHeader";
+import { useInView } from "@/hooks/use-in-view";
+import { cn } from "@/lib/utils";
 
 const DEFAULT_ICONS = ["Crosshair", "Database", "Focus", "LayoutGrid", "Wind", "WifiOff"];
 
@@ -19,23 +21,31 @@ export function FeaturesSection(_props: { index?: string }) {
   const items = cms?.featureCards?.length
     ? cms.featureCards.map((c) => ({ icon: c.icon, title: pickLocalized(c.title, locale), desc: pickLocalized(c.description, locale) }))
     : DEFAULT_ICONS.map((icon, i) => ({ icon, title: t(`features.${i}.title`), desc: t(`features.${i}.desc`) }));
+  const { ref, inView } = useInView<HTMLUListElement>();
 
   return (
     <section id="features" aria-labelledby="features-title" className="pb-24 sm:pb-32" data-testid="section-features">
       <div className="site-container">
         <SectionHeader id="features-title" title={t("features.title1")} accent={t("features.title2")} subtitle={t("features.subtitle")} />
-        <ul className="sheet mt-10 border-b border-border sm:mt-14">
+        <ul ref={ref} className={cn("relative mt-10 sm:mt-14", inView && "in")}>
           {items.map((f, i) => {
             const Icon = resolveIcon(f.icon);
             return (
-              <li key={i} className="grid gap-3 py-7 sm:grid-cols-12 sm:gap-8 sm:py-8" data-testid={`card-feature-${i}`}>
-                <div className="flex items-center gap-4 sm:col-span-5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-foreground/25 text-foreground">
+              <li
+                key={i}
+                className="group relative grid gap-3 py-7 sm:grid-cols-12 sm:gap-8 sm:py-8"
+                style={{ "--m-delay": `${i * 110}ms` } as React.CSSProperties}
+                data-testid={`card-feature-${i}`}
+              >
+                {i > 0 && <span aria-hidden className="m-rule absolute inset-x-0 top-0 h-px bg-border" />}
+                {i === items.length - 1 && <span aria-hidden className="m-rule absolute inset-x-0 bottom-0 h-px bg-border" />}
+                <div className="m-fade flex items-center gap-4 sm:col-span-5">
+                  <span className="lock-on flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-foreground/25 text-foreground transition-colors group-hover:border-foreground">
                     <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
                   </span>
                   <h3 className="display-md text-foreground">{f.title}</h3>
                 </div>
-                <p className="max-w-[58ch] text-muted-foreground sm:col-span-6 sm:col-start-7 sm:pt-1.5">{f.desc}</p>
+                <p className="m-fade max-w-[58ch] text-muted-foreground sm:col-span-6 sm:col-start-7 sm:pt-1.5">{f.desc}</p>
               </li>
             );
           })}

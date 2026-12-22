@@ -3,6 +3,8 @@ import { useI18n } from "@/hooks/use-i18n";
 import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
 import { pickLocalized } from "@/lib/localized-text";
 import { SectionHeader } from "@/components/site/SectionHeader";
+import { useInView } from "@/hooks/use-in-view";
+import { cn } from "@/lib/utils";
 import armenImg from "@assets/team-armen-asatryan.webp";
 import gerasimImg from "@assets/team-gerasim-israyelyan.webp";
 import ishkhanImg from "@assets/team-ishkhan-gevorgyan.webp";
@@ -30,6 +32,7 @@ export function TeamSection(_props: { index?: string }) {
     cms != null && Array.isArray(cms.teamMembers)
       ? cms.teamMembers.map((m) => ({ name: m.name, role: pickLocalized(m.role, locale), photo: m.imageUrl?.trim() || bundledPhotoByName[m.name] }))
       : teamMembers.map((m) => ({ name: m.name, role: m.role, photo: imageMap[m.image] }));
+  const { ref, inView } = useInView<HTMLUListElement>();
   if (!members.length) return null;
 
   return (
@@ -41,11 +44,11 @@ export function TeamSection(_props: { index?: string }) {
           accent={t("team.title2")}
           subtitle={t("team.subtitle")}
         />
-        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:mt-14 md:grid-cols-3 lg:grid-cols-5">
+        <ul ref={ref} className={cn("mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:mt-14 md:grid-cols-3 lg:grid-cols-5", inView && "in")}>
           {members.map((m, i) => (
             <li key={`${m.name}-${i}`} data-testid={`card-team-${i}`}>
               <div className="group">
-                <div className="aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+                <div className="m-scan aspect-[4/5] overflow-hidden rounded-sm bg-muted" style={{ "--m-delay": `${i * 140}ms` } as React.CSSProperties}>
                   {m.photo ? (
                     <img
                       src={m.photo}
