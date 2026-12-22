@@ -150,33 +150,23 @@ export const ratingSummary = {
 export const teamMembers = [
   {
     name: "Armen Asatryan",
-    role: "Co-Founder & CEO",
+    role: "Business & Strategy",
     image: "Armen_Asatryan",
   },
   {
     name: "Gerasim Israyelyan",
-    role: "Co-Founder & CTO",
+    role: "Technology & Engineering",
     image: "Gerasim_Israyelyan",
   },
   {
-    name: "Spartak Kyureghyan",
-    role: "Co-Founder & CFO",
-    image: "Spartak_Kyureghyan",
-  },
-  {
     name: "Ishkhan Gevorgyan",
-    role: "Co-Founder & CPO",
+    role: "Product & Innovation",
     image: "Ishkhan_Gevorgyan",
   },
   {
     name: "Andranik Yeghoyan",
-    role: "Android Magician",
+    role: "Software Engineer",
     image: "Andranik_Eghoyan",
-  },
-  {
-    name: "Arame Avetisyan",
-    role: "Software Test Engineer",
-    image: "Arame_Avetisyan",
   },
 ];
 

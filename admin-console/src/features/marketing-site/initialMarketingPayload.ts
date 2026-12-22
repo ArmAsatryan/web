@@ -156,12 +156,10 @@ export function createInitialMarketingPayload(): MarketingSitePayload {
       ],
     },
     teamMembers: [
-      { name: 'Armen Asatryan', role: { en: 'Co-Founder & CEO' }, imageUrl: '' },
-      { name: 'Gerasim Israyelyan', role: { en: 'Co-Founder & CTO' }, imageUrl: '' },
-      { name: 'Spartak Kyureghyan', role: { en: 'Co-Founder & CFO' }, imageUrl: '' },
-      { name: 'Ishkhan Gevorgyan', role: { en: 'Co-Founder & CPO' }, imageUrl: '' },
-      { name: 'Andranik Yeghoyan', role: { en: 'Android Magician' }, imageUrl: '' },
-      { name: 'Arame Avetisyan', role: { en: 'Software Test Engineer' }, imageUrl: '' },
+      { name: 'Armen Asatryan', role: { en: 'Business & Strategy' }, imageUrl: '' },
+      { name: 'Gerasim Israyelyan', role: { en: 'Technology & Engineering' }, imageUrl: '' },
+      { name: 'Ishkhan Gevorgyan', role: { en: 'Product & Innovation' }, imageUrl: '' },
+      { name: 'Andranik Yeghoyan', role: { en: 'Software Engineer' }, imageUrl: '' },
     ],
   };
 }
