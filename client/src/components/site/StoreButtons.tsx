@@ -34,7 +34,7 @@ function StoreLink({
       rel="noopener noreferrer"
       data-testid={testId}
       className={cn(
-        "group inline-flex h-[3.25rem] min-w-[10.5rem] items-center gap-3 rounded-md border px-4 transition-colors duration-150 active:translate-y-px",
+        "group inline-flex h-[3.25rem] w-[12.75rem] shrink-0 items-center gap-3 rounded-md border px-4 transition-colors duration-150 active:translate-y-px",
         tone === "onDark"
           ? "border-white/15 bg-white text-graphite hover:bg-white/90"
           : "border-foreground bg-foreground text-background hover:bg-foreground/90",
