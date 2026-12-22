@@ -425,6 +425,20 @@
   opacity: 1;
 }
 
+/* News carousel: the current story's segment fills over the autoplay interval. */
+.news-progress {
+  width: 0;
+  animation-name: news-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes news-progress {
+  to {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
