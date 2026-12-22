@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-export type BackgroundVariant = "wind" | "tracers" | "topo" | "radar";
-export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["wind", "tracers", "topo", "radar"];
-export const DEFAULT_BACKGROUND: BackgroundVariant = "wind";
+export type BackgroundVariant = "grid" | "wind" | "tracers" | "topo" | "radar";
+export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["grid", "wind", "tracers", "topo", "radar"];
+export const DEFAULT_BACKGROUND: BackgroundVariant = "grid";
 
 /** Variant from ?bg=… (remembered for this browser), else the default. */
 export function pickBackgroundVariant(): BackgroundVariant {
@@ -35,6 +35,56 @@ interface Env {
 }
 
 type Painter = { frame: (env: Env, t: number, dt: number) => void; still: (env: Env) => void; reset?: (env: Env) => void };
+
+/* ------------------------------------------------------------------ */
+/* Grid: a fine survey grid of small crosshair marks. A soft band of      */
+/* light drifts diagonally across it. No pointer interaction, so it looks */
+/* the same on phones. The grid scrolls with the page.                    */
+/* ------------------------------------------------------------------ */
+function gridPainter(): Painter {
+  let gap = 28;
+  const draw = (env: Env, t: number) => {
+    const { ctx } = env;
+    ctx.clearRect(0, 0, env.w, env.h);
+    const sy = window.scrollY;
+    const off = -(sy % gap);
+    const base = env.dark ? 0.05 : 0.055;
+    const peak = env.dark ? 0.26 : 0.3;
+    const arm = 2.5;
+    // Two slow waves at different angles; their product makes a soft band that wanders.
+    const k1 = (2 * Math.PI) / 900;
+    const k2 = (2 * Math.PI) / 1400;
+    // Bucket marks by brightness so each bucket is one path (cheap on phones).
+    const BUCKETS = 6;
+    const paths: Path2D[] = Array.from({ length: BUCKETS }, () => new Path2D());
+    for (let y = off; y < env.h + gap; y += gap) {
+      const py = y + sy;
+      for (let x = gap / 2; x < env.w + gap; x += gap) {
+        const w1 = 0.5 + 0.5 * Math.cos((x * 0.8 + py * 0.6) * k1 - t * 0.35);
+        const w2 = 0.5 + 0.5 * Math.cos((x * -0.5 + py * 0.85) * k2 + t * 0.22);
+        const v = Math.pow(w1, 4) * (0.55 + 0.45 * w2);
+        const b = Math.min(BUCKETS - 1, Math.floor(v * BUCKETS));
+        const path = paths[b];
+        path.moveTo(x - arm, y);
+        path.lineTo(x + arm, y);
+        path.moveTo(x, y - arm);
+        path.lineTo(x, y + arm);
+      }
+    }
+    ctx.lineWidth = 1;
+    for (let b = 0; b < BUCKETS; b++) {
+      ctx.strokeStyle = `rgba(${env.rgb},${base + ((peak - base) * b) / (BUCKETS - 1)})`;
+      ctx.stroke(paths[b]);
+    }
+  };
+  return {
+    reset(env) {
+      gap = env.coarse || env.w < 640 ? 24 : 28;
+    },
+    frame: (env, t) => draw(env, t),
+    still: (env) => draw(env, 0),
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Wind: streaks advected by a slowly changing flow field.              */
@@ -456,8 +506,8 @@ function cssRgb(value: string): string {
 }
 
 /**
- * Animated page background on a canvas fixed behind the content. Four variants (wind, tracers, topo,
- * radar); all react to the cursor, run at about 30 fps (tracers and radar 60), pause while the tab is hidden, and show a
+ * Animated page background on a canvas fixed behind the content. Variants: grid (default, no pointer
+ * interaction, 20 fps), wind, tracers, topo and radar (these react to the cursor; 30 fps, tracers and radar 60); pause while the tab is hidden, and show a
  * still frame for reduced motion.
  */
 export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?: BackgroundVariant }) {
@@ -469,7 +519,15 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const painter =
-      variant === "wind" ? windPainter() : variant === "tracers" ? tracerPainter() : variant === "radar" ? radarPainter() : topoPainter();
+      variant === "grid"
+        ? gridPainter()
+        : variant === "wind"
+          ? windPainter()
+          : variant === "tracers"
+            ? tracerPainter()
+            : variant === "radar"
+              ? radarPainter()
+              : topoPainter();
     const env: Env = {
       ctx,
       w: 0,
@@ -510,7 +568,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-    const interval = variant === "tracers" || variant === "radar" ? 16 : 33;
+    const interval = variant === "tracers" || variant === "radar" ? 16 : variant === "grid" ? 50 : 33;
     let raf = 0;
     let last = 0;
     const t0 = performance.now();
@@ -543,11 +601,15 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
 
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
+    const onScrollStill = () => painter.still(env);
     if (reduced) {
       painter.still(env);
+      if (variant === "grid") window.addEventListener("scroll", onScrollStill, { passive: true });
     } else {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
+      if (variant !== "grid") {
+        window.addEventListener("pointermove", onMove, { passive: true });
+        document.documentElement.addEventListener("pointerleave", onLeave);
+      }
       raf = requestAnimationFrame(loop);
     }
     return () => {
@@ -557,6 +619,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScrollStill);
     };
   }, [variant]);
 
