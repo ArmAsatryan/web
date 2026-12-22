@@ -330,7 +330,7 @@ export default function SiteV2Editor({ payload, setPayload, uploadField, onMessa
         </Button>
       </Section>
 
-      <Section title="Key figures" hint="The figures under the hero. Leave empty for 99% Accuracy, 56+ Languages, 24/7 Support.">
+      <Section title="Key figures" hint="The figures under the hero. Leave empty for the built-in figures: 99% accuracy, the number of reticles in the database, and the average app rating from the Reviews card.">
         {(payload.metrics ?? []).map((m, i) => (
           <Stack key={i} direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 1 }} alignItems={{ sm: 'center' }}>
             <TextField

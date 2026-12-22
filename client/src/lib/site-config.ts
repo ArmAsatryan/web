@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useMarketingSitePayload } from "@/context/MarketingSiteContext";
 import { useI18n } from "@/hooks/use-i18n";
 import { pickLocalized } from "@/lib/localized-text";
+import { RETICLE_NAMES } from "@/lib/reticle-search";
 import {
   MARKETING_SECTION_IDS,
   type MarketingPartner,
@@ -13,6 +14,7 @@ import {
   DEFAULT_SOCIAL_LINKS,
   DEFAULT_STORE_LINKS,
   DEFAULT_YOUTUBE_ID,
+  ratingSummary,
 } from "@/data/siteContent";
 
 export interface ResolvedNavItem {
@@ -35,11 +37,14 @@ const DEFAULT_NAV: { key: string; href: string }[] = [
   { key: "nav.contact", href: "#contact" },
 ];
 
-const DEFAULT_METRICS: { value: string; key: string }[] = [
-  { value: "99%", key: "metrics.accuracy" },
-  { value: "56+", key: "metrics.languages" },
-  { value: "24/7", key: "metrics.support" },
-];
+/** Built-in key figures. The reticle count and the rating come from the same data the page shows elsewhere. */
+function defaultMetrics(t: (k: string) => string, rating: { average: number; total: number }): ResolvedMetric[] {
+  return [
+    { value: "99%", label: t("metrics.accuracy") },
+    { value: RETICLE_NAMES.length.toLocaleString("en-US"), label: t("metrics.reticles") },
+    { value: String(rating.average), label: t("metrics.rating").replace("{count}", String(rating.total)) },
+  ];
+}
 
 function cleanUrl(url: string | undefined, fallback: string): string {
   const v = url?.trim();
@@ -82,7 +87,7 @@ export function useSiteConfig() {
     const cmsMetrics = (cms?.metrics ?? []).filter((m) => m.value?.trim());
     const metrics: ResolvedMetric[] = cmsMetrics.length
       ? cmsMetrics.map((m) => ({ value: m.value, label: pickLocalized(m.label, locale) }))
-      : DEFAULT_METRICS.map((m) => ({ value: m.value, label: t(m.key) }));
+      : defaultMetrics(t, cms?.reviews?.items?.length ? { average: cms.reviews.average, total: cms.reviews.total } : ratingSummary);
 
     const cmsPartners = (cms?.partners ?? []).filter((p) => p.name?.trim() && p.logoUrl?.trim());
     const partners: MarketingPartner[] = cmsPartners.length ? cmsPartners : DEFAULT_PARTNERS;
