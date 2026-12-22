@@ -47,7 +47,7 @@ export const NewsCard = memo(function NewsCard({ item, full = false, compact = f
         <NewsDate item={item} locale={locale} />
         <h1 className="display-lg mt-4 text-foreground">{item.title}</h1>
         {item.imageUrl && (
-          <img src={item.imageUrl} alt="" decoding="async" className="mt-10 w-full rounded-2xl border border-border bg-muted object-contain" />
+          <img src={item.imageUrl} alt="" decoding="async" className="mt-10 w-full rounded-sm border border-border bg-muted object-contain" />
         )}
         <div className="prose-ballistiq mt-10">
           <p className="whitespace-pre-wrap text-lg">{body}</p>
@@ -57,24 +57,14 @@ export const NewsCard = memo(function NewsCard({ item, full = false, compact = f
   }
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/25" data-testid={`news-card-${item.slug}`}>
-      {item.imageUrl && (
-        <div className="aspect-[16/10] overflow-hidden border-b border-border bg-muted">
-          {loadImage && (
-            <img
-              src={item.imageUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-          )}
-        </div>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-foreground/40" data-testid={`news-card-${item.slug}`}>
+      {item.imageUrl && loadImage && (
+        // Shown whole at its own proportions: news images are often banners with text in them.
+        <img src={item.imageUrl} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full border-b border-border bg-muted" />
       )}
       <div className={cn("flex flex-1 flex-col", compact ? "p-6" : "p-7")}>
         <NewsDate item={item} locale={locale} />
-        <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-foreground">
+        <h3 className="mt-3 font-display text-xl font-bold leading-snug text-foreground">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
             {item.title}
           </Link>
@@ -85,7 +75,7 @@ export const NewsCard = memo(function NewsCard({ item, full = false, compact = f
           <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
         </span>
       </div>
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl ring-brand/60 group-focus-within:ring-2" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-lg ring-ring/60 group-focus-within:ring-2" />
     </article>
   );
 });

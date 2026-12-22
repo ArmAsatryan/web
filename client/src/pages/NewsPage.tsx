@@ -86,7 +86,7 @@ export function NewsPage() {
             )}
 
             {!loading && !error && items.length > 0 && (
-              <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
                 {items.map((item) => (
                   <li key={item.id}>
                     <NewsCard item={item} />

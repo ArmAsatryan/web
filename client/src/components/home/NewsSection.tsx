@@ -70,10 +70,20 @@ export function NewsSection(_props: { index?: string }) {
                 const label = formatNewsDate(value, locale);
                 const iso = parseNewsDate(value)?.toISOString();
                 return (
-                  <li key={item.slug} className="group relative grid gap-3 py-7 sm:grid-cols-12 sm:gap-8" data-testid={`news-card-${item.slug}`}>
-                    <p className="font-display text-sm font-bold text-muted-foreground sm:col-span-3 sm:pt-1">{iso ? <time dateTime={iso}>{label}</time> : label}</p>
-                    <div className="sm:col-span-8">
-                      <h3 className="display-md text-foreground">
+                  <li key={item.slug} className="group relative grid gap-4 py-8 md:grid-cols-12 md:gap-8" data-testid={`news-card-${item.slug}`}>
+                    {item.imageUrl && (
+                      // Whole image at its own proportions: these are often banners with text in them.
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="block h-auto w-full rounded-sm border border-border bg-muted md:order-2 md:col-span-6"
+                      />
+                    )}
+                    <div className={item.imageUrl ? "md:order-1 md:col-span-6" : "md:col-span-12"}>
+                      <p className="font-display text-sm font-bold text-muted-foreground">{iso ? <time dateTime={iso}>{label}</time> : label}</p>
+                      <h3 className="display-md mt-2 text-foreground">
                         <Link href={`/news/${item.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">
                           {item.title}
                         </Link>
