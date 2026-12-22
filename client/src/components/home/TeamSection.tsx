@@ -23,14 +23,20 @@ const imageMap: Record<string, string> = {
 
 /** The default CMS payload ships team rows without photos; match them to bundled photos by name. */
 const bundledPhotoByName: Record<string, string> = Object.fromEntries(teamMembers.map((m) => [m.name, imageMap[m.image]]));
+const bundledRoleByName: Record<string, string> = Object.fromEntries(teamMembers.map((m) => [m.name, m.role]));
 
 export function TeamSection(_props: { index?: string }) {
   const { t, locale } = useI18n();
   const cms = useMarketingSitePayload();
-  // When the CMS defines `teamMembers` (even empty) it wins; otherwise use the bundled team.
+  // The admin's team list decides who is shown, in what order and with which photo. Roles for the people in
+  // the bundled team (data/siteContent.ts) are fixed in code and win over the role saved in the admin.
   const members =
     cms != null && Array.isArray(cms.teamMembers)
-      ? cms.teamMembers.map((m) => ({ name: m.name, role: pickLocalized(m.role, locale), photo: m.imageUrl?.trim() || bundledPhotoByName[m.name] }))
+      ? cms.teamMembers.map((m) => ({
+          name: m.name,
+          role: bundledRoleByName[m.name.trim()] ?? pickLocalized(m.role, locale),
+          photo: m.imageUrl?.trim() || bundledPhotoByName[m.name],
+        }))
       : teamMembers.map((m) => ({ name: m.name, role: m.role, photo: imageMap[m.image] }));
   const { ref, inView } = useInView<HTMLUListElement>();
   if (!members.length) return null;
