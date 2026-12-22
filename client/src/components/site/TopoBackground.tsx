@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
-export type BackgroundVariant = "wind" | "tracers" | "topo";
-export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["wind", "tracers", "topo"];
+export type BackgroundVariant = "wind" | "tracers" | "topo" | "radar";
+export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["wind", "tracers", "topo", "radar"];
 export const DEFAULT_BACKGROUND: BackgroundVariant = "wind";
 
 /** Variant from ?bg=… (remembered for this browser), else the default. */
@@ -312,6 +312,140 @@ function topoPainter(): Painter {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Radar: a rangefinder sweep from the bottom-left corner, with range     */
+/* rings and targets that light up with their distance as it passes.      */
+/* ------------------------------------------------------------------ */
+function radarPainter(): Painter {
+  type C = { r: number; a: number; lit: number; yd: number };
+  let cx = 0;
+  let cy = 0;
+  let ring = 120; // px per 100 yd
+  let maxR = 0;
+  let contacts: C[] = [];
+  let prevAngle = -Math.PI / 2;
+  const A0 = -Math.PI / 2 + 0.02; // straight up
+  const A1 = -0.02; // straight right
+  const PERIOD = 7.5; // seconds per pass
+  const angleAt = (t: number) => {
+    const p = (t / PERIOD) % 2;
+    const e = p < 1 ? p : 2 - p; // back and forth
+    const s = e * e * (3 - 2 * e); // ease at the ends
+    return A0 + (A1 - A0) * s;
+  };
+  const toYd = (r: number) => Math.round(((r / ring) * 100) / 5) * 5;
+  const seed = () => {
+    contacts = Array.from({ length: 16 }, () => {
+      const r = ring * (1.2 + Math.random() * (maxR / ring - 1.6));
+      return { r, a: A0 + Math.random() * (A1 - A0), lit: 0, yd: toYd(r) };
+    });
+  };
+  const drawGrid = (env: Env) => {
+    const { ctx } = env;
+    ctx.lineWidth = 1;
+    for (let r = ring, n = 1; r < maxR; r += ring, n++) {
+      ctx.strokeStyle = `rgba(${env.line},${n % 5 === 0 ? 0.22 : 0.12})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, A0 - 0.05, A1 + 0.05);
+      ctx.stroke();
+      if (n % 2 === 0) {
+        ctx.fillStyle = `rgba(${env.rgb},0.32)`;
+        ctx.font = "600 11px Jura, sans-serif";
+        ctx.fillText(`${n * 100} yd`, cx + Math.cos(-0.09) * r + 4, cy + Math.sin(-0.09) * r - 4);
+      }
+    }
+    ctx.strokeStyle = `rgba(${env.line},0.08)`;
+    ctx.beginPath();
+    for (let k = 0; k <= 6; k++) {
+      const a = A0 + ((A1 - A0) * k) / 6;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+    }
+    ctx.stroke();
+  };
+  const drawBeam = (env: Env, a: number, dir: number) => {
+    const { ctx } = env;
+    // Fading wedge trailing behind the beam.
+    for (let i = 0; i < 14; i++) {
+      const a2 = a - dir * i * 0.012;
+      const a3 = a - dir * (i + 1) * 0.012;
+      ctx.fillStyle = `rgba(${env.line},${0.075 * (1 - i / 14)})`;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, Math.min(a2, a3), Math.max(a2, a3));
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = `rgba(${env.line},0.55)`;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+    ctx.stroke();
+  };
+  const drawContact = (env: Env, x: number, y: number, lit: number, label: string) => {
+    const { ctx } = env;
+    ctx.fillStyle = `rgba(${env.signal},${0.25 * lit})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${env.signal},${0.95 * lit})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(${env.rgb},${0.75 * lit})`;
+    ctx.font = "700 11px Jura, sans-serif";
+    ctx.fillText(label, x + 12, y + 4);
+  };
+  let mouseLit = 0;
+  return {
+    reset(env) {
+      cx = env.w * 0.04;
+      cy = env.h * 1.02;
+      ring = Math.max(90, Math.min(140, env.w / 11));
+      maxR = Math.hypot(env.w - cx, cy) + 20;
+      seed();
+    },
+    frame(env, t, dt) {
+      const { ctx } = env;
+      ctx.clearRect(0, 0, env.w, env.h);
+      const a = angleAt(t);
+      const dir = Math.sign(a - prevAngle) || 1;
+      drawGrid(env);
+      drawBeam(env, a, dir);
+      const lo = Math.min(prevAngle, a) - 0.004;
+      const hi = Math.max(prevAngle, a) + 0.004;
+      for (const c of contacts) {
+        if (c.a >= lo && c.a <= hi) c.lit = 1;
+        c.lit = Math.max(0, c.lit - dt / 3200);
+        if (c.lit > 0) drawContact(env, cx + Math.cos(c.a) * c.r, cy + Math.sin(c.a) * c.r, c.lit, `${c.yd} yd`);
+      }
+      // The cursor is a target too: lit when the beam crosses it, labelled with its range.
+      if (env.mouse.k > 0.2) {
+        const ma = Math.atan2(env.mouse.y - cy, env.mouse.x - cx);
+        if (ma >= lo && ma <= hi) mouseLit = 1;
+        mouseLit = Math.max(0, mouseLit - dt / 3200);
+        if (mouseLit > 0) drawContact(env, env.mouse.x, env.mouse.y, mouseLit, `${toYd(Math.hypot(env.mouse.x - cx, env.mouse.y - cy))} yd`);
+      }
+      // Occasionally move a faded target somewhere new.
+      if (Math.random() < 0.01) {
+        const c = contacts[Math.floor(Math.random() * contacts.length)];
+        if (c.lit === 0) {
+          c.r = ring * (1.2 + Math.random() * (maxR / ring - 1.6));
+          c.a = A0 + Math.random() * (A1 - A0);
+          c.yd = toYd(c.r);
+        }
+      }
+      prevAngle = a;
+    },
+    still(env) {
+      env.ctx.clearRect(0, 0, env.w, env.h);
+      drawGrid(env);
+      drawBeam(env, A0 + (A1 - A0) * 0.35, 1);
+    },
+  };
+}
+
 function cssRgb(value: string): string {
   const probe = document.createElement("span");
   probe.style.color = value;
@@ -322,8 +456,8 @@ function cssRgb(value: string): string {
 }
 
 /**
- * Animated page background on a canvas fixed behind the content. Three variants (wind, tracers, topo);
- * all react to the cursor, run at about 30 fps (tracers 60), pause while the tab is hidden, and show a
+ * Animated page background on a canvas fixed behind the content. Four variants (wind, tracers, topo,
+ * radar); all react to the cursor, run at about 30 fps (tracers and radar 60), pause while the tab is hidden, and show a
  * still frame for reduced motion.
  */
 export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?: BackgroundVariant }) {
@@ -334,7 +468,8 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const painter = variant === "wind" ? windPainter() : variant === "tracers" ? tracerPainter() : topoPainter();
+    const painter =
+      variant === "wind" ? windPainter() : variant === "tracers" ? tracerPainter() : variant === "radar" ? radarPainter() : topoPainter();
     const env: Env = {
       ctx,
       w: 0,
@@ -375,7 +510,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-    const interval = variant === "tracers" ? 16 : 33;
+    const interval = variant === "tracers" || variant === "radar" ? 16 : 33;
     let raf = 0;
     let last = 0;
     const t0 = performance.now();
