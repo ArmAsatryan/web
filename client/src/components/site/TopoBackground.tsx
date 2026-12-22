@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 
-export type BackgroundVariant = "grid" | "wind" | "tracers" | "topo" | "radar";
-export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["grid", "wind", "tracers", "topo", "radar"];
-export const DEFAULT_BACKGROUND: BackgroundVariant = "grid";
+export type BackgroundVariant = "arcs" | "mirage" | "grid" | "wind" | "tracers" | "topo" | "radar";
+export const BACKGROUND_VARIANTS: BackgroundVariant[] = ["arcs", "mirage", "grid", "wind", "tracers", "topo", "radar"];
+export const DEFAULT_BACKGROUND: BackgroundVariant = "arcs";
+/** Variants that never react to the pointer. */
+const CALM: BackgroundVariant[] = ["arcs", "mirage", "grid"];
 
 /** Variant from ?bg=… (remembered for this browser), else the default. */
 export function pickBackgroundVariant(): BackgroundVariant {
@@ -35,6 +37,141 @@ interface Env {
 }
 
 type Painter = { frame: (env: Env, t: number, dt: number) => void; still: (env: Env) => void; reset?: (env: Env) => void };
+
+/* ------------------------------------------------------------------ */
+/* Mirage: heat-shimmer lines boiling slowly left to right, stronger in   */
+/* some bands than others, like mirage seen through a scope.              */
+/* ------------------------------------------------------------------ */
+function miragePainter(): Painter {
+  let gap = 34;
+  const draw = (env: Env, t: number) => {
+    const { ctx } = env;
+    ctx.clearRect(0, 0, env.w, env.h);
+    const sy = window.scrollY;
+    const off = -(sy % gap);
+    const step = env.w < 640 ? 12 : 10;
+    ctx.lineWidth = 1;
+    for (let y = off - gap; y < env.h + gap; y += gap) {
+      const py = y + sy; // page position, so the bands stay put as you scroll
+      const band = 0.5 + 0.5 * Math.sin(py * 0.0042 + t * 0.12); // where the shimmer is strong
+      const amp = 1.2 + 3.6 * band * band;
+      const alpha = (env.dark ? 0.045 : 0.05) + (env.dark ? 0.09 : 0.1) * band;
+      ctx.strokeStyle = `rgba(${env.rgb},${alpha})`;
+      ctx.beginPath();
+      for (let x = -step; x <= env.w + step; x += step) {
+        const yy = y + amp * Math.sin(x * 0.016 - t * 0.9 + py * 0.05) + amp * 0.45 * Math.sin(x * 0.043 - t * 1.55 + py * 0.13);
+        if (x === -step) ctx.moveTo(x, yy);
+        else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+  };
+  return {
+    reset(env) {
+      gap = env.w < 640 ? 30 : 34;
+    },
+    frame: (env, t) => draw(env, t),
+    still: (env) => draw(env, 0),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Arcs: faint ballistic chart paper. A family of trajectory curves with  */
+/* fine dots flowing along them; now and then a red tracer glides down    */
+/* one arc. The chart is anchored to the page and repeats as you scroll.  */
+/* ------------------------------------------------------------------ */
+function arcsPainter(): Painter {
+  const N = 7; // curves per repeat
+  let H = 1000; // repeat height in px
+  type Tr = { curve: number; rep: number; p: number; speed: number };
+  let tracer: Tr | null = null;
+  let nextTracer = 2.5;
+  const curveY = (env: Env, i: number, x: number) => {
+    const y0 = (i + 0.3) * (H / N);
+    const drop = H * (0.16 + 0.07 * (i % 3)); // longer drop for some curves
+    const p = x / env.w;
+    return y0 + drop * p * p; // drop grows with the square of the distance
+  };
+  const path = (env: Env, i: number, base: number) => {
+    const { ctx } = env;
+    ctx.beginPath();
+    const step = env.w < 640 ? 14 : 12;
+    for (let x = -20; x <= env.w + 20; x += step) {
+      const y = base + curveY(env, i, x);
+      if (x === -20) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+  };
+  const draw = (env: Env, t: number, dt: number, still: boolean) => {
+    const { ctx } = env;
+    ctx.clearRect(0, 0, env.w, env.h);
+    const sy = window.scrollY;
+    const first = Math.floor((sy - H * 0.5) / H);
+    const last = Math.floor((sy + env.h) / H);
+    ctx.lineCap = "round";
+    for (let rep = first; rep <= last; rep++) {
+      const base = rep * H - sy;
+      for (let i = 0; i < N; i++) {
+        // Hairline curve
+        ctx.setLineDash([]);
+        ctx.strokeStyle = `rgba(${env.rgb},${env.dark ? 0.06 : 0.07})`;
+        ctx.lineWidth = 1;
+        path(env, i, base);
+        ctx.stroke();
+        // Flowing dots
+        ctx.setLineDash([1.2, 20]);
+        ctx.lineDashOffset = still ? 0 : -(t * (26 + (i % 3) * 8)) - i * 9;
+        ctx.strokeStyle = `rgba(${env.line},${env.dark ? 0.4 : 0.36})`;
+        ctx.lineWidth = 1.8;
+        path(env, i, base);
+        ctx.stroke();
+      }
+      // Range ticks along the top of each repeat, like the x-axis of a drop chart.
+      ctx.setLineDash([]);
+      ctx.strokeStyle = `rgba(${env.rgb},0.08)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let k = 1; k < 10; k++) {
+        const x = (env.w * k) / 10;
+        ctx.moveTo(x, base + 6);
+        ctx.lineTo(x, base + (k % 5 === 0 ? 18 : 12));
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    if (still) return;
+    // Occasional red tracer down one visible arc.
+    if (!tracer && t > nextTracer) {
+      const rep = Math.floor((sy + env.h * 0.3) / H);
+      tracer = { curve: Math.floor(Math.random() * N), rep, p: 0, speed: 0.22 + Math.random() * 0.08 };
+    }
+    if (tracer) {
+      tracer.p += (dt / 1000) * tracer.speed;
+      const base = tracer.rep * H - sy;
+      const head = tracer.p * env.w;
+      for (let k = 0; k < 26; k++) {
+        const x = head - k * 7;
+        if (x < -20) break;
+        const a = 1 - k / 26;
+        ctx.fillStyle = `rgba(${env.signal},${(k === 0 ? 0.95 : 0.5) * a})`;
+        ctx.beginPath();
+        ctx.arc(x, base + curveY(env, tracer.curve, x), k === 0 ? 2.6 : 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (tracer.p > 1.05) {
+        tracer = null;
+        nextTracer = t + 3 + Math.random() * 3;
+      }
+    }
+  };
+  return {
+    reset(env) {
+      H = env.w < 640 ? 760 : 1000;
+    },
+    frame: (env, t, dt) => draw(env, t, dt, false),
+    still: (env) => draw(env, 0, 0, true),
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Grid: a fine survey grid of small crosshair marks. A soft band of      */
@@ -519,7 +656,11 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const painter =
-      variant === "grid"
+      variant === "arcs"
+        ? arcsPainter()
+        : variant === "mirage"
+          ? miragePainter()
+          : variant === "grid"
         ? gridPainter()
         : variant === "wind"
           ? windPainter()
@@ -569,6 +710,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     const interval = variant === "tracers" || variant === "radar" ? 16 : variant === "grid" ? 50 : 33;
+    const calm = CALM.includes(variant);
     let raf = 0;
     let last = 0;
     const t0 = performance.now();
@@ -604,9 +746,9 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     const onScrollStill = () => painter.still(env);
     if (reduced) {
       painter.still(env);
-      if (variant === "grid") window.addEventListener("scroll", onScrollStill, { passive: true });
+      if (calm) window.addEventListener("scroll", onScrollStill, { passive: true });
     } else {
-      if (variant !== "grid") {
+      if (!calm) {
         window.addEventListener("pointermove", onMove, { passive: true });
         document.documentElement.addEventListener("pointerleave", onLeave);
       }
