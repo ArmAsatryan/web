@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Copy, MapPin, Send } from "lucide-react";
+import { Check, Copy, Send } from "lucide-react";
 import { useI18n } from "@/hooks/use-i18n";
 import { useSiteConfig } from "@/lib/site-config";
 import { CONTACT_EMAIL } from "@/data/siteContent";
@@ -80,13 +80,6 @@ export function ContactSection(_props: { index?: string }) {
                   {copied ? t("contact.copied") : ""}
                 </span>
               </div>
-            </div>
-            <div>
-              <p className="field-label mb-2">{t("contact.info.address")}</p>
-              <p className="flex items-start gap-2 text-foreground">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                {t("contact.info.address.value")}
-              </p>
             </div>
             <div>
               <p className="field-label mb-3">{t("contact.social.title")}</p>

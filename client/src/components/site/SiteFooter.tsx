@@ -115,7 +115,6 @@ export function SiteFooter() {
           <p>
             &copy; {year} BALLISTiQ. {t("footer.rights")}
           </p>
-          <p>{t("contact.info.address.value")}</p>
         </div>
       </div>
     </footer>
