@@ -1,3 +1,5 @@
+import { BrandLogo } from "@/components/site/BrandLogo";
+import { actionClass } from "@/components/site/Action";
 import { useEffect, useState } from "react";
 import { useRoute } from "wouter";
 import {
@@ -61,29 +63,30 @@ export function ReferralRedirectPage() {
   const urls = buildReferralStoreUrls(code);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-6 gap-4 text-center">
-      <h1 className="text-xl font-semibold">Download BALLISTiQ</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-6 text-center text-foreground">
+      <BrandLogo />
+      <h1 className="font-display text-2xl font-semibold">Download BALLISTiQ</h1>
       {status === "ready" && (
         <p className="text-sm text-muted-foreground">
-          Referral code: <strong>{code}</strong>
+          Referral code: <strong className="text-foreground">{code}</strong>
         </p>
       )}
       {status === "ready" && (
-        <div className="flex flex-col gap-3 w-full max-w-xs">
-          <a className="underline" href={urls.ios}>
+        <div className="flex w-full max-w-xs flex-col gap-3">
+          <a className={actionClass("primary", "lg")} href={urls.ios}>
             App Store (iOS)
           </a>
-          <a className="underline" href={urls.android}>
+          <a className={actionClass("outline", "lg")} href={urls.android}>
             Google Play (Android)
           </a>
         </div>
       )}
-      {status === "ready" && (
-        <p className="text-sm text-muted-foreground">Choose a store to download the app.</p>
-      )}
+      {status === "ready" && <p className="text-sm text-muted-foreground">Choose a store to download the app.</p>}
       {status === null && (
-        <p className="text-sm text-muted-foreground">Redirecting to the app store…</p>
+        <p className="text-sm text-muted-foreground" role="status">
+          Redirecting to the app store…
+        </p>
       )}
-    </div>
+    </main>
   );
 }

@@ -1,10 +1,14 @@
 import { useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
-import { PageBackground } from "@/components/PageBackground";
+import { Link } from "wouter";
+import { ArrowLeft } from "lucide-react";
 import { setPageMeta } from "@/lib/seo";
+import { useI18n } from "@/hooks/use-i18n";
+import { PageShell } from "@/components/site/PageShell";
+import { ReticleMark } from "@/components/site/ReticleMark";
+import { actionClass } from "@/components/site/Action";
 
 export default function NotFound() {
+  const { t } = useI18n();
   useEffect(() => {
     setPageMeta({
       title: "Page Not Found | BALLISTiQ",
@@ -14,20 +18,19 @@ export default function NotFound() {
     });
   }, []);
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center bg-background text-foreground">
-      <PageBackground />
-      <Card className="relative z-10 mx-4 w-full max-w-md">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <PageShell>
+      <section className="site-container flex min-h-[78vh] flex-col items-start justify-center gap-6 pt-[var(--header-h)] md:flex-row md:items-center md:justify-between">
+        <div className="max-w-xl">
+          <p className="eyebrow mb-5">404</p>
+          <h1 className="display-lg text-foreground">{t("notFound.title")}</h1>
+          <p className="lede mt-5">{t("notFound.body")}</p>
+          <Link href="/" className={actionClass("primary", "lg", "mt-10")}>
+            <ArrowLeft aria-hidden />
+            {t("news.backHome")}
+          </Link>
+        </div>
+        <ReticleMark className="hidden w-80 text-foreground md:block" />
+      </section>
+    </PageShell>
   );
 }

@@ -15,19 +15,25 @@ const MarketingSiteDataContext = createContext<MarketingSitePayload | null>(null
 
 const LOCALES: MarketingLocale[] = ["en", "fr", "it", "es", "hy"];
 
+/** Hero lines and the `copy` map both become per-locale translation overrides. */
 function buildStringOverridesFromPayload(payload: MarketingSitePayload | null): Partial<
   Record<Locale, Record<string, string>>
 > | null {
-  if (!payload?.hero) return null;
+  if (!payload) return null;
   const out: Partial<Record<Locale, Record<string, string>>> = {};
+  const put = (loc: MarketingLocale, key: string, value: string | undefined) => {
+    if (!value?.trim()) return;
+    (out[loc] ??= {})[key] = value;
+  };
+  for (const [key, text] of Object.entries(payload.copy ?? {})) {
+    for (const loc of LOCALES) put(loc, key, text?.[loc]);
+  }
   for (const loc of LOCALES) {
-    const h = payload.hero[loc];
+    const h = payload.hero?.[loc];
     if (!h) continue;
-    const row: Record<string, string> = {};
-    if (h.title1?.trim()) row["hero.title1"] = h.title1;
-    if (h.title2?.trim()) row["hero.title2"] = h.title2;
-    if (h.subtitle?.trim()) row["hero.subtitle"] = h.subtitle;
-    if (Object.keys(row).length) out[loc] = row;
+    put(loc, "hero.title1", h.title1);
+    put(loc, "hero.title2", h.title2);
+    put(loc, "hero.subtitle", h.subtitle);
   }
   return Object.keys(out).length ? out : null;
 }

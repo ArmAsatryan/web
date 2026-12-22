@@ -1,8 +1,5 @@
 import { Link } from "wouter";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { PageBackground } from "@/components/PageBackground";
-import { ScrollProgress } from "@/components/ScrollProgress";
+import { PageShell } from "@/components/site/PageShell";
 import { ArrowLeft } from "lucide-react";
 import { TERMS_OF_SERVICE_PAGE_META } from "@shared/marketing-seo";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -10,19 +7,16 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 export function TermsOfServicePage() {
   usePageMeta(TERMS_OF_SERVICE_PAGE_META);
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <PageBackground />
-      <div className="relative z-10">
-      <Navbar />
-      <main className="pt-24 sm:pt-28 pb-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-10">
+    <PageShell>
+      <div className="pb-28 pt-[calc(var(--header-h)+3rem)] sm:pt-[calc(var(--header-h)+4.5rem)]">
+        <div className="site-container">
+          <Link href="/" className="mb-12 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
             <ArrowLeft className="w-4 h-4" />
             Back to home
           </Link>
 
-          <article className="max-w-3xl mx-auto">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-2">
+          <article className="prose-ballistiq mx-auto max-w-3xl">
+            <h1 className="display-lg mb-2 text-foreground">
               Terms and Conditions
             </h1>
 
@@ -120,10 +114,7 @@ export function TermsOfServicePage() {
             </p>
           </article>
         </div>
-      </main>
-      <Footer />
-      <ScrollProgress />
       </div>
-    </div>
+    </PageShell>
   );
 }

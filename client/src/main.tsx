@@ -1,5 +1,9 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import "@fontsource/jura/500.css";
+import "@fontsource/jura/600.css";
+import "@fontsource/jura/700.css";
+import "@fontsource-variable/inter";
 import "./index.css";
 import { initAnalytics } from "@/lib/analytics";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
