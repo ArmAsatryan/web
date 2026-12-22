@@ -231,6 +231,9 @@ const shockPainter: Painter = (env, t) => {
   ctx.restore();
 };
 
+/** Background motion runs at this share of real time, so it never competes with the text. */
+const SPEED = 0.6;
+
 const PAINTERS: Record<BackgroundVariant, Painter> = { bore: borePainter, lens: lensPainter, shock: shockPainter };
 
 function cssRgb(value: string): string {
@@ -266,7 +269,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
       env.line = cssRgb(hsl("--line"));
     };
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = 0.5; // blurred anyway, so half resolution is enough
       env.w = window.innerWidth;
       env.h = window.innerHeight;
       canvas.width = Math.round(env.w * dpr);
@@ -284,7 +287,7 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
       raf = requestAnimationFrame(loop);
       if (now - last < 32) return;
       last = now;
-      paint(env, Math.max(0.001, (now - t0) / 1000));
+      paint(env, Math.max(0.001, ((now - t0) / 1000) * SPEED));
     };
     const redrawStill = () => {
       if (reduced) paint(env, 0);
@@ -317,5 +320,5 @@ export function TopoBackground({ variant = pickBackgroundVariant() }: { variant?
     };
   }, [variant]);
 
-  return <canvas ref={canvasRef} aria-hidden data-bg={variant} className="pointer-events-none fixed inset-0 -z-10 h-full w-full print:hidden" />;
+  return <canvas ref={canvasRef} aria-hidden data-bg={variant} className="pointer-events-none fixed inset-0 -z-10 h-full w-full scale-[1.04] opacity-75 blur-[6px] print:hidden" />;
 }
