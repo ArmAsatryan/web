@@ -8,7 +8,7 @@ interface ThemeContextType {
 }
 
 export const ThemeContext = createContext<ThemeContextType>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
 });
 
@@ -18,7 +18,7 @@ export function useThemeProvider() {
       const stored = localStorage.getItem("ballistiq-theme");
       if (stored === "light" || stored === "dark") return stored;
     }
-    return "dark";
+    return "light";
   });
 
   useEffect(() => {

@@ -1,13 +1,10 @@
 import { memo } from "react";
 import { Link } from "wouter";
-import { CalendarDays, ArrowRight } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
 import {
   formatNewsDate,
   newsDisplayDateValue,
   newsExcerpt,
-  newsNeedsReadMore,
   NEWS_CAROUSEL_EXCERPT_LENGTH,
   NEWS_EXCERPT_LENGTH,
   parseNewsDate,
@@ -20,117 +17,65 @@ interface NewsCardProps {
   item: NewsItem;
   /** When true, show full content (detail page). */
   full?: boolean;
-  /** Lighter styling for carousel slides (no blur/hover effects). */
+  /** Shorter excerpt for the homepage. */
   compact?: boolean;
-  /** When false, skip loading the cover image (carousel lazy load). */
+  /** When false, skip loading the cover image. */
   loadImage?: boolean;
 }
 
-function NewsDateLine({
-  item,
-  locale,
-  className = "mb-3 flex items-center gap-2 text-sm text-muted-foreground",
-}: {
-  item: NewsItem;
-  locale?: string;
-  className?: string;
-}) {
+function NewsDate({ item, locale }: { item: NewsItem; locale?: string }) {
   const displayDate = newsDisplayDateValue(item);
-  const dateLabel = formatNewsDate(displayDate, locale);
-  const dateTimeAttr = parseNewsDate(displayDate)?.toISOString();
-  if (!dateLabel) return null;
-
+  const label = formatNewsDate(displayDate, locale);
+  const iso = parseNewsDate(displayDate)?.toISOString();
+  if (!label) return null;
   return (
-    <div className={className}>
-      <CalendarDays className="h-4 w-4 shrink-0 text-primary/80" aria-hidden />
-      {dateTimeAttr ? (
-        <time dateTime={dateTimeAttr}>{dateLabel}</time>
-      ) : (
-        <span>{dateLabel}</span>
-      )}
-    </div>
+    <p className="eyebrow">
+      {iso ? <time dateTime={iso}>{label}</time> : <span>{label}</span>}
+    </p>
   );
 }
 
-export const NewsCard = memo(function NewsCard({
-  item,
-  full = false,
-  compact = false,
-  loadImage = true,
-}: NewsCardProps) {
+export const NewsCard = memo(function NewsCard({ item, full = false, compact = false, loadImage = true }: NewsCardProps) {
   const { t, locale } = useI18n();
   const excerptLength = compact ? NEWS_CAROUSEL_EXCERPT_LENGTH : NEWS_EXCERPT_LENGTH;
-  const showReadMore = !full && newsNeedsReadMore(item.content, excerptLength);
   const body = full ? item.content : newsExcerpt(item.content, excerptLength);
+  const href = `/news/${item.slug}`;
+
+  if (full) {
+    return (
+      <article data-testid={`news-card-${item.slug}`}>
+        <NewsDate item={item} locale={locale} />
+        <h1 className="display-lg mt-4 text-foreground">{item.title}</h1>
+        {item.imageUrl && (
+          <img src={item.imageUrl} alt="" decoding="async" className="mt-10 w-full rounded-sm border border-border bg-muted object-contain" />
+        )}
+        <div className="prose-ballistiq mt-10">
+          <p className="whitespace-pre-wrap text-lg">{body}</p>
+        </div>
+      </article>
+    );
+  }
 
   return (
-    <Card
-      className={cn(
-        "group overflow-hidden flex flex-col h-full",
-        compact ? "bg-card border border-border/50 shadow-sm" : "glass-card",
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-foreground/40" data-testid={`news-card-${item.slug}`}>
+      {item.imageUrl && loadImage && (
+        // Shown whole at its own proportions: news images are often banners with text in them.
+        <img src={item.imageUrl} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full border-b border-border bg-muted" />
       )}
-      data-testid={`news-card-${item.slug}`}
-    >
-      {item.imageUrl && (
-        <div
-          className={cn(
-            "relative flex w-full items-center justify-center overflow-hidden bg-muted/30",
-            compact ? "min-h-[9rem]" : "",
-          )}
-        >
-          {loadImage ? (
-            <img
-              src={item.imageUrl}
-              alt=""
-              draggable={false}
-              decoding="async"
-              className={cn(
-                "h-auto w-full object-contain",
-                compact ? "max-h-52" : "max-h-[min(70vh,28rem)]",
-                !compact && "transition-transform duration-500 group-hover:scale-[1.02]",
-              )}
-              loading="lazy"
-            />
-          ) : (
-            <div
-              className={cn("w-full bg-muted/40", compact ? "h-52" : "h-48")}
-              aria-hidden
-            />
-          )}
-        </div>
-      )}
-
-      <div className={cn("flex flex-1 flex-col", compact ? "p-4" : "p-5 sm:p-6")}>
-        <NewsDateLine item={item} locale={locale} />
-
-        <h2 className={cn("mb-3 font-semibold text-foreground", compact ? "text-lg" : "text-xl sm:text-2xl")}>
-          {full ? (
-            item.title
-          ) : (
-            <Link
-              href={`/news/${item.slug}`}
-              className="hover:text-primary transition-colors"
-            >
-              {item.title}
-            </Link>
-          )}
-        </h2>
-
-        <p className="flex-1 whitespace-pre-wrap text-muted-foreground leading-relaxed text-sm sm:text-base">
-          {body}
-        </p>
-
-        {showReadMore && (
-          <div className="mt-4 pt-1">
-            <Button variant="outline" size="sm" asChild className="group/btn">
-              <Link href={`/news/${item.slug}`}>
-                {t("news.readMore")}
-                <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
-              </Link>
-            </Button>
-          </div>
-        )}
+      <div className={cn("flex flex-1 flex-col", compact ? "p-6" : "p-7")}>
+        <NewsDate item={item} locale={locale} />
+        <h3 className="mt-3 font-display text-xl font-bold leading-snug text-foreground">
+          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
+            {item.title}
+          </Link>
+        </h3>
+        <p className="mt-3 line-clamp-4 flex-1 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-muted-foreground">{body}</p>
+        <span className="mt-6 inline-flex items-center gap-1.5 font-display text-sm font-semibold text-foreground">
+          {t("news.readMore")}
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+        </span>
       </div>
-    </Card>
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-lg ring-ring/60 group-focus-within:ring-2" />
+    </article>
   );
 });

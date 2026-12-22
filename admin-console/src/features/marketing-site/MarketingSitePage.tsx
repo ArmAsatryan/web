@@ -25,6 +25,7 @@ import {
   uploadMarketingSiteImage,
 } from '../../api/api';
 import { createInitialMarketingPayload } from './initialMarketingPayload';
+import SiteV2Editor from './SiteV2Editor';
 
 const SEED = createInitialMarketingPayload();
 
@@ -189,6 +190,8 @@ export default function MarketingSitePage() {
           {message.text}
         </Alert>
       )}
+
+      <SiteV2Editor payload={payload} setPayload={setPayload} uploadField={uploadField} onMessage={setMessage} />
 
       <Card sx={{ mb: 2 }}>
         <CardContent>

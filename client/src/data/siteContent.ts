@@ -1,15 +1,9 @@
 import { type LucideIcon } from "lucide-react";
-import {SiFacebook, SiInstagram, SiLinkedin, SiTelegram, SiWhatsapp} from "react-icons/si";
-
-export const navLinks = [
-  { label: "Features", href: "#features" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "For Business", href: "#b2b" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Partners", href: "#partners" },
-  { label: "Team", href: "#team" },
-  { label: "Contact", href: "#contact" },
-];
+import type { MarketingPartner, MarketingSocialNetwork } from "@shared/marketing-site-types";
+import calypsoLogoLight from "@assets/partner-calypso-instruments.png";
+import calypsoLogoDark from "@assets/partner-calypso-instruments-dark.png";
+import kestrelLogoLight from "@assets/partner-kestrel-instruments.png";
+import kestrelLogoDark from "@assets/partner-kestrel-instruments-dark.png";
 
 /** Google Drive direct download for the BALLISTiQ user manual (PDF). */
 export const USER_MANUAL_DOWNLOAD_URL =
@@ -156,12 +150,12 @@ export const ratingSummary = {
 export const teamMembers = [
   {
     name: "Armen Asatryan",
-    role: "Co-Founder & CEO",
+    role: "Business & Strategy",
     image: "Armen_Asatryan",
   },
   {
     name: "Gerasim Israyelyan",
-    role: "Co-Founder & CTO",
+    role: "Technology & Engineering",
     image: "Gerasim_Israyelyan",
   },
   {
@@ -171,25 +165,47 @@ export const teamMembers = [
   },
   {
     name: "Ishkhan Gevorgyan",
-    role: "Co-Founder & CPO",
+    role: "Product & Innovation",
     image: "Ishkhan_Gevorgyan",
   },
   {
     name: "Andranik Yeghoyan",
-    role: "Android Magician",
+    role: "Software Engineer",
     image: "Andranik_Eghoyan",
-  },
-  {
-    name: "Arame Avetisyan",
-    role: "Software Test Engineer",
-    image: "Arame_Avetisyan",
   },
 ];
 
-export const socialLinks = [
-  { name: "Facebook", url: "https://www.facebook.com/profile.php?id=61575991441085", Icon: SiFacebook },
-  { name: "Instagram", url: "https://instagram.com/ballistiq_app", Icon: SiInstagram },
-  { name: "LinkedIn", url: "https://www.linkedin.com/company/103644170", Icon: SiLinkedin },
-  { name: "Telegram", url: "https://t.me/ballistiqsupport", Icon: SiTelegram },
-  { name: "WhatsApp", url: "https://wa.me/353899602753", Icon: SiWhatsapp },
+/** Official channels. Telegram was removed from the public site; Instagram moved to @ballistiq.xyz. */
+export const DEFAULT_SOCIAL_LINKS: { network: MarketingSocialNetwork; url: string }[] = [
+  { network: "instagram", url: "https://www.instagram.com/ballistiq.xyz/" },
+  { network: "facebook", url: "https://www.facebook.com/profile.php?id=61575991441085" },
+  { network: "linkedin", url: "https://www.linkedin.com/company/103644170" },
+  { network: "whatsapp", url: "https://wa.me/353899602753" },
+];
+
+export const DEFAULT_STORE_LINKS = {
+  appStore: "https://apps.apple.com/us/app/ballistiq-shooters-assistant/id6476917854",
+  googlePlay: "https://play.google.com/store/apps/details?id=com.zeniq.ballistiq.mobile",
+  garmin: "https://apps.garmin.com/apps/718c49c2-19cf-4ac7-9d7e-65084e038f36?tid=2",
+  userManual: USER_MANUAL_DOWNLOAD_URL,
+};
+
+/** BALLISTiQ product film on YouTube. */
+export const DEFAULT_YOUTUBE_ID = "J4DlqiyZ69U";
+
+export const CONTACT_EMAIL = "support@ballistiq.xyz";
+
+export const DEFAULT_PARTNERS: MarketingPartner[] = [
+  {
+    name: "Kestrel Instruments",
+    href: "https://kestrelballistics.com/kestrel-ballistics-3rd-party-software-and-applications",
+    logoUrl: kestrelLogoLight,
+    logoDarkUrl: kestrelLogoDark,
+  },
+  {
+    name: "Calypso Instruments",
+    href: "https://www.calypsoinstruments.com/",
+    logoUrl: calypsoLogoLight,
+    logoDarkUrl: calypsoLogoDark,
+  },
 ];

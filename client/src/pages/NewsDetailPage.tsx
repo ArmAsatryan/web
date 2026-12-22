@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, CalendarDays } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { PageBackground } from "@/components/PageBackground";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { AnimatedSection } from "@/components/AnimatedSection";
+import { ArrowLeft } from "lucide-react";
+import { PageShell } from "@/components/site/PageShell";
 import { Button } from "@/components/ui/button";
 import {
   buildNewsArticleJsonLd,
@@ -80,13 +76,9 @@ export function NewsDetailPage() {
     : undefined;
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <PageBackground />
-      <ScrollProgress />
-      <div className="relative z-10">
-        <Navbar />
-        <main className="pb-24 pt-24 sm:pt-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <PageShell>
+      <div className="pb-28 pt-[calc(var(--header-h)+3rem)] sm:pt-[calc(var(--header-h)+4.5rem)]">
+          <div className="site-container">
             <Link
               href="/news"
               className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -119,10 +111,10 @@ export function NewsDetailPage() {
             )}
 
             {!loading && !notFound && !error && item && (
-              <AnimatedSection>
+              <div>
                 <article className="mx-auto max-w-3xl" itemScope itemType="https://schema.org/NewsArticle">
                   {item.imageUrl && (
-                    <div className="mb-8 overflow-hidden rounded-lg border border-border/50 bg-muted/20">
+                    <div className="mb-10 overflow-hidden rounded-2xl border border-border bg-muted">
                       <img
                         src={item.imageUrl}
                         alt={newsDetailImageAlt(item.title)}
@@ -132,8 +124,7 @@ export function NewsDetailPage() {
                     </div>
                   )}
 
-                  <div className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-                    <CalendarDays className="h-4 w-4 shrink-0 text-primary/80" aria-hidden />
+                  <div className="eyebrow mb-4 flex items-center gap-2">
                     {dateTimeAttr ? (
                       <time dateTime={dateTimeAttr} itemProp="datePublished">
                         {dateLabel}
@@ -143,7 +134,7 @@ export function NewsDetailPage() {
                     )}
                   </div>
 
-                  <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl" itemProp="headline">
+                  <h1 className="display-lg mb-8 text-foreground" itemProp="headline">
                     {item.title}
                   </h1>
 
@@ -154,12 +145,10 @@ export function NewsDetailPage() {
                     {item.content}
                   </div>
                 </article>
-              </AnimatedSection>
+              </div>
             )}
           </div>
-        </main>
-        <Footer />
       </div>
-    </div>
+    </PageShell>
   );
 }

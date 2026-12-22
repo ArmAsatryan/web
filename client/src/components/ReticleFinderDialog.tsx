@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +20,7 @@ function formatCta(template: string, count: number): string {
   return template.replace(/\{count\}/g, String(count));
 }
 
-export function ReticleFinderDialog() {
+export function ReticleFinderDialog({ triggerClassName }: { triggerClassName?: string } = {}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -51,14 +50,9 @@ export function ReticleFinderDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          className="rounded-full border-2 border-foreground/80 bg-background/90 px-5 py-2.5 text-sm font-semibold text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background sm:px-7 sm:text-base dark:border-foreground/70 dark:bg-background/80"
-          data-testid="button-reticle-finder"
-        >
+        <button type="button" className={triggerClassName} data-testid="button-reticle-finder">
           {formatCta(t("reticles.finder.cta"), total)}
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[min(85vh,40rem)] w-full max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:rounded-lg">
         <DialogHeader className="shrink-0 space-y-1 border-b px-6 pb-4 pt-6 pr-14 text-left">

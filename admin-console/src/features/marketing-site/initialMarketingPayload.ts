@@ -1,9 +1,29 @@
-import type { MarketingSitePayload } from '@shared/marketing-site-types';
+import { MARKETING_SECTION_IDS, type MarketingSitePayload } from '@shared/marketing-site-types';
 
 /** English source strings aligned with the shipped marketing site (ballistiq.xyz). */
 export function createInitialMarketingPayload(): MarketingSitePayload {
   return {
     version: 1,
+    sections: MARKETING_SECTION_IDS.map((id) => ({ id, visible: true })),
+    storeLinks: {
+      appStore: 'https://apps.apple.com/us/app/ballistiq-shooters-assistant/id6476917854',
+      googlePlay: 'https://play.google.com/store/apps/details?id=com.zeniq.ballistiq.mobile',
+      garmin: 'https://apps.garmin.com/apps/718c49c2-19cf-4ac7-9d7e-65084e038f36?tid=2',
+      userManual: 'https://drive.google.com/uc?export=download&id=1vfUtcI7Angr2WvJgG6oJtmSgend1ZPCi',
+    },
+    socialLinks: [
+      { network: 'instagram', url: 'https://www.instagram.com/ballistiq.xyz/' },
+      { network: 'facebook', url: 'https://www.facebook.com/profile.php?id=61575991441085' },
+      { network: 'linkedin', url: 'https://www.linkedin.com/company/103644170' },
+      { network: 'whatsapp', url: 'https://wa.me/353899602753' },
+    ],
+    heroVideo: { youtubeId: 'J4DlqiyZ69U', posterImageUrl: '' },
+    navItems: [],
+    metrics: [],
+    partners: [],
+    copy: {},
+    seo: {},
+    showcaseImageUrl: '',
     heroBackgroundImageUrl: '',
     hero: {
       en: {
@@ -136,12 +156,11 @@ export function createInitialMarketingPayload(): MarketingSitePayload {
       ],
     },
     teamMembers: [
-      { name: 'Armen Asatryan', role: { en: 'Co-Founder & CEO' }, imageUrl: '' },
-      { name: 'Gerasim Israyelyan', role: { en: 'Co-Founder & CTO' }, imageUrl: '' },
+      { name: 'Armen Asatryan', role: { en: 'Business & Strategy' }, imageUrl: '' },
+      { name: 'Gerasim Israyelyan', role: { en: 'Technology & Engineering' }, imageUrl: '' },
       { name: 'Spartak Kyureghyan', role: { en: 'Co-Founder & CFO' }, imageUrl: '' },
-      { name: 'Ishkhan Gevorgyan', role: { en: 'Co-Founder & CPO' }, imageUrl: '' },
-      { name: 'Andranik Yeghoyan', role: { en: 'Android Magician' }, imageUrl: '' },
-      { name: 'Arame Avetisyan', role: { en: 'Software Test Engineer' }, imageUrl: '' },
+      { name: 'Ishkhan Gevorgyan', role: { en: 'Product & Innovation' }, imageUrl: '' },
+      { name: 'Andranik Yeghoyan', role: { en: 'Software Engineer' }, imageUrl: '' },
     ],
   };
 }
